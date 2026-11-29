@@ -486,3 +486,16 @@ model Receipt {
   @@index([orderId])
   @@index([createdAt])
 }
+// Messages sent from the "Send us feedback" form on the Contact page. Kept
+// here as well as emailed, so nothing is lost if the email is not set up.
+model Feedback {
+  id         String   @id @default(uuid())
+  name       String
+  email      String
+  rating     Int?     // 1-5, optional
+  message    String
+  customerId String?  // set when the sender was signed in
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

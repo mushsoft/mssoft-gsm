@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft, MapPin, Phone, Mail, MessageCircle, Clock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { shareCardUrl, shareMetadata } from '@/lib/shareMetadata';
+import FeedbackForm from '@/components/contact/FeedbackForm';
 
 export const metadata: Metadata = shareMetadata({
   title: "Contact Us",
@@ -94,6 +95,17 @@ export default function ContactPage() {
         <Clock className="h-4 w-4 shrink-0 text-neutral-400" />
         <p>For fastest response, message us on WhatsApp. That&apos;s where our team replies quickest.</p>
       </div>
+
+      <section id="feedback" className="scroll-mt-24 space-y-3">
+        <div>
+          <h2 className="text-base font-black text-neutral-900 dark:text-white">Send Us Feedback</h2>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            Tell us about your order, our service or the website. Your message goes straight to our email and we
+            reply by email.
+          </p>
+        </div>
+        <FeedbackForm />
+      </section>
     </main>
   );
 }

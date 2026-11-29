@@ -32,7 +32,7 @@ export default async function ReviewsSection({ productId }: { productId: string 
   const ownReview = customer ? reviews.find((r) => r.customerId === customer.id) : undefined;
 
   return (
-    <div>
+    <div id="reviews" className="scroll-mt-24">
       <div className="mb-3 flex items-center gap-3">
         <h2 className="text-sm font-black text-neutral-900 dark:text-white">Reviews</h2>
         {reviews.length > 0 && (
