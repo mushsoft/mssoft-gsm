@@ -78,7 +78,8 @@ export default function TermsOfServicePage() {
             Genuine parts and devices are tested before dispatch. If an item arrives faulty or not as described,
             contact us within 7 days of delivery to arrange a repair, replacement, or refund. Repair tools and
             select spare parts carry the warranty period stated on their individual product listing. UK-used
-            devices are sold as-used and inspected for working condition, not as brand-new.
+            devices are sold as-used and inspected for working condition, not as brand-new. The warranty does not
+            cover physical damage of any kind, liquid damage, broken seals, or repairs by anyone else.
           </p>
         </div>
 

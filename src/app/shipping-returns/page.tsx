@@ -69,8 +69,8 @@ export default function ShippingReturnsPage() {
             <strong className="text-neutral-800 dark:text-neutral-200">Covered:</strong> defects present at
             delivery, or a device that doesn&apos;t match its stated specs or condition.
             <br />
-            <strong className="text-neutral-800 dark:text-neutral-200">Not covered:</strong> physical or liquid
-            damage after delivery, damage from a repair carried out by someone other than MS Soft GSM, or a
+            <strong className="text-neutral-800 dark:text-neutral-200">Not covered:</strong> physical damage of any
+            kind (cracked, bent, dropped or pressed), liquid damage, broken seals, damage from a repair carried out by someone other than MS Soft GSM, or a
             lost/stolen device.
           </p>
         </div>

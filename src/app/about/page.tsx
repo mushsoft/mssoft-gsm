@@ -58,7 +58,7 @@ const PROMISES = [
   {
     icon: ShieldCheck,
     title: 'Tested, with warranty',
-    text: 'Devices and parts are tested before dispatch. If an item arrives faulty or not as listed, contact us within 7 days.',
+    text: 'Devices and parts are tested before dispatch. If an item arrives faulty or not as listed, contact us within 7 days. The warranty does not cover physical or liquid damage.',
   },
   {
     icon: Truck,
