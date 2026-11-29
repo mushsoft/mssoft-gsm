@@ -5,6 +5,7 @@ const WHATSAPP_PHONE = '256773944288';
 
 type BuyNowButtonProps = {
   productId: string;
+  productSlug: string;
   productTitle: string;
   price: number;
   inStock: boolean;
@@ -14,7 +15,7 @@ type BuyNowButtonProps = {
 // with the item and price pre-filled, rather than collecting payment details
 // in-page — this project's hosted-payment checkout (pawapay/Flutterwave/
 // Airtel Money) stays wired up for the cart's full checkout only.
-export default function BuyNowButton({ productTitle, price, inStock }: BuyNowButtonProps) {
+export default function BuyNowButton({ productSlug, productTitle, price, inStock }: BuyNowButtonProps) {
   if (!inStock) {
     return (
       <button
@@ -26,7 +27,7 @@ export default function BuyNowButton({ productTitle, price, inStock }: BuyNowBut
     );
   }
 
-  const waMessage = orderMessage(productTitle, price);
+  const waMessage = orderMessage(productTitle, price, productSlug);
   const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(waMessage)}`;
 
   return (

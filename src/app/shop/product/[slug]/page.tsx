@@ -103,7 +103,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : null;
 
-  const waMessage = orderMessage(product.title, product.price);
+  const waMessage = orderMessage(product.title, product.price, product.slug);
   const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(waMessage)}`;
 
   const specFields = getSpecFields(product.category as ProductCategory, product.subcategory);
@@ -215,7 +215,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="space-y-2">
-            <BuyNowButton productId={product.id} productTitle={product.title} price={product.price} inStock={inStock} />
+            <BuyNowButton productId={product.id} productSlug={product.slug} productTitle={product.title} price={product.price} inStock={inStock} />
             <AddToCartButton productId={product.id} inStock={inStock && hasPrice(product.price)} />
             <WishlistButton productId={product.id} initialWishlisted={!!wishlistItem} isLoggedIn={!!customer} />
             <a

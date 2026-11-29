@@ -7,6 +7,7 @@ import { CheckCircle2, Loader2, MessageCircle, ShieldAlert, Wallet, X } from 'lu
 import { getOrderFormSpec, MAX_CREDIT_QUANTITY, validateCreditQuantity, validateOrderField } from '@/lib/softwareToolOrderFields';
 import { formatUsd, multiplyUsd, roundUpUgx } from '@/lib/softwareToolPricing';
 import { formatUsdCents } from '@/lib/walletAmounts';
+import { unlockToolLink } from '@/lib/siteLinks';
 
 export interface OrderableTool {
   id: string;
@@ -91,6 +92,7 @@ export default function OrderToolModal({
       `📌 *${tool.title}*`,
       `Category: ${tool.category}`,
       ...priceLines,
+      `🔗 ${unlockToolLink(tool.title)}`,
       '',
       ...spec.fields
         .filter((f) => (values[f.key] ?? '').trim())

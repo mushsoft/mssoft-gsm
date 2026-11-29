@@ -9,6 +9,7 @@ import type { CartLine } from '@/lib/cart';
 import type { CatalogProduct } from '@/components/cards/CatalogProductCard';
 import CheckoutFields, { type CheckoutFieldValues, type PaymentMethod } from '@/components/checkout/CheckoutFields';
 import { isValidEmail } from '@/lib/validation';
+import { productLink } from '@/lib/siteLinks';
 
 const WHATSAPP_PHONE = '256773944288';
 
@@ -159,7 +160,7 @@ export default function CartPageClient({ availableMethods }: { availableMethods:
       ? `Hello MS Soft GSM! I want to ORDER these items:\n\n${checkoutable
           .map(
             ({ product, quantity }) =>
-              `📌 *${product.title}* ×${quantity}: UGX ${(product.price * quantity).toLocaleString('en-US')}`
+              `📌 *${product.title}* ×${quantity}: UGX ${(product.price * quantity).toLocaleString('en-US')}\n🔗 ${productLink(product.slug)}`
           )
           .join('\n')}\n\n💰 Total: UGX ${subtotal.toLocaleString('en-US')}`
       : '';

@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma';
 import Reveal from '@/components/motion/Reveal';
 import { isDirectVideoFile } from '@/lib/repairGuideMedia';
 import { shareCardUrl, shareDescription, shareMetadata, youtubeThumbnail } from '@/lib/shareMetadata';
+import { guideLink } from '@/lib/siteLinks';
 
 interface GuidePageProps {
   params: Promise<{ id: string }>;
@@ -65,7 +66,7 @@ export default async function RepairGuideDetailPage({ params }: GuidePageProps) 
   }
 
   const kind = KINDS[guide.category];
-  const waMessage = `Hello MS Soft GSM! I followed your "${guide.title}" ${kind.word} but would like professional help.`;
+  const waMessage = `Hello MS Soft GSM! I followed your "${guide.title}" ${kind.word} but would like professional help.\n\n🔗 ${guideLink(guide.id)}`;
   const whatsappUrl = `https://wa.me/256773944288?text=${encodeURIComponent(waMessage)}`;
 
   return (

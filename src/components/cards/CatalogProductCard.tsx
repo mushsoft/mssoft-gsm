@@ -33,7 +33,7 @@ export default function CatalogProductCard({
   const discountPercent = hasDiscount
     ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
     : null;
-  const waMessage = orderMessage(product.title, product.price);
+  const waMessage = orderMessage(product.title, product.price, product.slug);
   const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(waMessage)}`;
 
   return (
@@ -88,6 +88,7 @@ export default function CatalogProductCard({
           <div className="space-y-1.5">
             <BuyNowButton
               productId={product.id}
+              productSlug={product.slug}
               productTitle={product.title}
               price={product.price}
               inStock={inStock}
