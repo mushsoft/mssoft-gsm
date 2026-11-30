@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, CircuitBoard, ClipboardList, FileText, GraduationCap, KeyRound, LayoutDashboard, MessageSquare, Package, Percent, Settings, Users, Wallet, Wrench } from 'lucide-react';
+import { Activity, CircuitBoard, ClipboardList, FileText, GraduationCap, KeyRound, LayoutDashboard, MessageSquare, Package, Percent, Settings, ShieldCheck, Users, Wallet, Wrench } from 'lucide-react';
 
 const TABS = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -16,6 +16,7 @@ const TABS = [
   { href: '/admin/feedback', label: 'Feedback', icon: MessageSquare },
   { href: '/admin/testpoints', label: 'Test Points', icon: CircuitBoard },
   { href: '/admin/software-tools', label: 'Software Tools', icon: KeyRound },
+  { href: '/admin/unlock-services', label: 'Unlock Services', icon: ShieldCheck },
   { href: '/admin/tool-orders', label: 'Tool Orders', icon: KeyRound },
   { href: '/admin/wallet', label: 'Wallets', icon: Wallet },
   { href: '/admin/analytics', label: 'Analytics', icon: Activity },

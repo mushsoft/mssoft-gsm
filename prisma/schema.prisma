@@ -499,3 +499,23 @@ model Feedback {
 
   @@index([createdAt])
 }
+
+// Admin-managed list of legitimate unlock and software services priced in
+// US dollars (e.g. official IMEI carrier unlock). Shown on its own admin
+// page. Nothing here bypasses an active Activation Lock or iCloud lock —
+// services that need it are done only through the real owner's Apple ID,
+// which requiresOwnershipProof records.
+model UnlockService {
+  id                     String   @id @default(uuid())
+  device                 String   // e.g. "iPhone 16"
+  title                  String   // e.g. "Network / Carrier Unlock (IMEI)"
+  priceUsdCents          Int      // whole-cent USD price, e.g. 10000 = $100
+  description            String   @default("")
+  requiresOwnershipProof Boolean  @default(true)
+  active                 Boolean  @default(true)
+  order                  Int      @default(0) // manual sort position
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([active, order])
+}
