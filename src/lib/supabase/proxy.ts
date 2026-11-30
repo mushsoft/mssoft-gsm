@@ -44,5 +44,6 @@ export async function updateSupabaseSession(request: NextRequest) {
     user,
     aal: aalData?.currentLevel ?? null,
     mfaEnrolled: aalData ? aalData.nextLevel === 'aal2' : false,
+    authMethods: aalData?.currentAuthenticationMethods ?? [],
   };
 }

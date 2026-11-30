@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { updateSupabaseSession } from '@/lib/supabase/proxy';
+import { isAdminSessionExpired } from '@/lib/adminSessionLimit';
 
 // The real, unconditional line of defense for /admin/** and /account/**.
 //
@@ -28,10 +29,15 @@ export async function proxy(request: NextRequest) {
       return NextResponse.next();
     }
 
-    const { response, user, aal, mfaEnrolled } = await updateSupabaseSession(request);
+    const { response, user, aal, mfaEnrolled, authMethods } = await updateSupabaseSession(request);
     const isAdmin = user?.app_metadata?.role === 'admin';
     if (!isAdmin) {
       return NextResponse.redirect(new URL('/admin/login', request.url));
+    }
+    // Time limit on a full admin sign in (see adminSessionLimit.ts). The
+    // login page signs the old session out and asks for password and code again.
+    if (aal === 'aal2' && isAdminSessionExpired(authMethods)) {
+      return NextResponse.redirect(new URL('/admin/login?expired=1', request.url));
     }
     if (ADMIN_AAL1_PATHS.has(pathname)) {
       return response;

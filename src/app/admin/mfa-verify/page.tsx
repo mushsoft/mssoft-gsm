@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Loader2, ShieldCheck } from 'lucide-react';
 
 export default function AdminMfaVerifyPage() {
@@ -8,8 +8,24 @@ export default function AdminMfaVerifyPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const busy = useRef(false); // stops a double send before state updates
+
+  function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    void verify(code);
+  }
+
+  // Typing or pasting the 6th digit verifies straight away, no button press.
+  function handleCodeChange(raw: string) {
+    const next = raw.replace(/\D/g, '').slice(0, 6);
+    setCode(next);
+    if (next.length === 6) void verify(next);
+  }
+
+  async function verify(code: string) {
+    if (code.length !== 6 || busy.current) return;
+    busy.current = true;
     setError(null);
     setIsSubmitting(true);
 
@@ -23,6 +39,9 @@ export default function AdminMfaVerifyPage() {
       if (!response.ok || !data.success) {
         setError(data.error || 'Incorrect code');
         setIsSubmitting(false);
+        busy.current = false;
+        setCode('');
+        setTimeout(() => inputRef.current?.focus(), 0);
         return;
       }
       // Full page load (not router.push + refresh, which could stall with the
@@ -32,6 +51,7 @@ export default function AdminMfaVerifyPage() {
     } catch {
       setError('Network error. Please try again.');
       setIsSubmitting(false);
+      busy.current = false;
     }
   }
 
@@ -59,8 +79,13 @@ export default function AdminMfaVerifyPage() {
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
           maxLength={6}
+          onPaste={(e) => {
+            e.preventDefault();
+            handleCodeChange(e.clipboardData.getData('text'));
+          }}
           value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          onChange={(e) => handleCodeChange(e.target.value)}
+          ref={inputRef}
           placeholder="123456"
           autoFocus
           required

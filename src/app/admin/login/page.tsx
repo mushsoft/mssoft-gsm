@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { ADMIN_SESSION_HOURS } from '@/lib/adminSessionLimit';
 import { Loader2, Lock } from 'lucide-react';
 
 export default function AdminLoginPage() {
@@ -8,6 +9,16 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [expired, setExpired] = useState(false);
+
+  // Sent here by the time limit: end the old session so the next sign in
+  // starts a fresh one, and say why they were signed out.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('expired') === '1') {
+      setExpired(true);
+      fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -50,6 +61,12 @@ export default function AdminLoginPage() {
           <h1 className="mt-3 text-base font-black text-neutral-900 dark:text-white">Admin Access</h1>
           <p className="mt-1 text-xs text-neutral-500">Sign in with your admin account.</p>
         </div>
+
+        {expired && (
+          <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+            For security you are signed out after {ADMIN_SESSION_HOURS} hours. Please sign in again.
+          </div>
+        )}
 
         <label htmlFor="admin-email" className="sr-only">
           Email

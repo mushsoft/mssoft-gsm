@@ -2,6 +2,7 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from './supabase/server';
+import { adminSessionExpiresAt, isAdminSessionExpired } from './adminSessionLimit';
 
 // Admin auth reuses the same Supabase Auth project as customers — there is
 // no separate password or session store. What makes an account an admin is
@@ -42,8 +43,18 @@ export async function getAdminUser(): Promise<AdminUser | null> {
 
   const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aalData?.currentLevel !== 'aal2') return null;
+  // Past the admin time limit: treated as signed out everywhere, API included.
+  if (isAdminSessionExpired(aalData.currentAuthenticationMethods)) return null;
 
   return admin;
+}
+
+/** When the current admin sign in runs out (ms since epoch), or null if not fully signed in. */
+export async function getAdminSessionExpiry(): Promise<number | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aalData?.currentLevel !== 'aal2') return null;
+  return adminSessionExpiresAt(aalData.currentAuthenticationMethods);
 }
 
 // src/proxy.ts is the real, unconditional gate for /admin/** page routes (see
