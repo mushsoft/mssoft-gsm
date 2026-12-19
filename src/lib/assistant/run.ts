@@ -7,7 +7,7 @@ import { ASSISTANT_TOOLS, runAssistantTool } from './tools';
 // calling the database tools in tools.ts. It can look things up but never
 // change anything.
 
-export const ASSISTANT_MODEL = process.env.ASSISTANT_MODEL || 'claude-opus-5-5';
+export const ASSISTANT_MODEL = process.env.ASSISTANT_MODEL || 'claude-haiku-5-5';
 const MAX_TOOL_ROUNDS = 8;
 
 export function isAssistantConfigured(): boolean {

@@ -160,12 +160,43 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       : {}),
   };
 
+  // Parent category for the breadcrumb, mapped to the real listing page.
+  const categoryCrumb = (() => {
+    if (product.category === 'SPARE_PART') {
+      return product.subcategory === 'SCREEN'
+        ? { label: 'Screens', href: '/shop/screens' }
+        : { label: 'Spare Parts', href: '/shop/spares' };
+    }
+    const map: Record<string, { label: string; href: string }> = {
+      PHONE: { label: 'Phones', href: '/shop/phones' },
+      ACCESSORY: { label: 'Accessories', href: '/shop/accessories' },
+      REPAIR_TOOL: { label: 'Repair Tools', href: '/shop/tools' },
+      LAPTOP: { label: 'Laptops', href: '/shop/laptops' },
+      KIDS_TAB: { label: 'Kids Tablets', href: '/shop/kids-tabs' },
+    };
+    return map[product.category] ?? { label: 'Shop', href: '/shop' };
+  })();
+
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: categoryCrumb.label, item: `${baseUrl}${categoryCrumb.href}` },
+      { '@type': 'ListItem', position: 3, name: product.title, item: `${baseUrl}/shop/product/${product.slug}` },
+    ],
+  };
+
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
       <AutoRefresh intervalMs={10000} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }}
       />
       <Link
         href="/"

@@ -107,6 +107,11 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
+                <Link href="/shop" className="font-semibold text-amber-500 hover:text-amber-400 transition-colors">
+                  All Products
+                </Link>
+              </li>
+              <li>
                 <Link href="/shop/phones" className="hover:text-amber-400 transition-colors flex items-center justify-between">
                   <span>Smartphones</span>
                   <span className="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-semibold">New & Used</span>

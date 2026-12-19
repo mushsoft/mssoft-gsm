@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { FESTIVE_ENABLED } from '@/lib/season';
+import { isFestiveOn } from '@/lib/season';
 
 // A light, slow snow effect drawn on a full-viewport canvas behind the content.
 // Kept cheap (few dozen flakes, capped device-pixel-ratio) and switched off for
@@ -10,7 +10,7 @@ export default function Snowfall() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!FESTIVE_ENABLED) return;
+    if (!isFestiveOn()) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
 
@@ -76,7 +76,7 @@ export default function Snowfall() {
     };
   }, []);
 
-  if (!FESTIVE_ENABLED) return null;
+  if (!isFestiveOn()) return null;
 
   return (
     <canvas

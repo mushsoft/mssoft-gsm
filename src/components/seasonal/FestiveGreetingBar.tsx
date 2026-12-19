@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Gift, X } from 'lucide-react';
-import { FESTIVE_ENABLED, FESTIVE_GREETING } from '@/lib/season';
+import { isFestiveOn, FESTIVE_GREETING } from '@/lib/season';
 
 // A thin festive strip under the header. Hidden on the admin and studio areas,
 // and once a visitor closes it (remembered on their device for the season).
@@ -21,7 +21,7 @@ export default function FestiveGreetingBar() {
     }
   }, []);
 
-  if (!FESTIVE_ENABLED || !show) return null;
+  if (!isFestiveOn() || !show) return null;
   if (pathname?.startsWith('/admin') || pathname?.startsWith('/studio')) return null;
 
   function dismiss() {

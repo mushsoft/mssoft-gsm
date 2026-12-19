@@ -1,9 +1,9 @@
 import { Snowflake, Sparkles } from 'lucide-react';
-import { FESTIVE_ENABLED, FESTIVE_GREETING, FESTIVE_SUBNOTE } from '@/lib/season';
+import { isFestiveOn, FESTIVE_GREETING, FESTIVE_SUBNOTE } from '@/lib/season';
 
 // A small, warm Season's Greetings card for the homepage. Server component.
 export default function SeasonGreetingCard() {
-  if (!FESTIVE_ENABLED) return null;
+  if (!isFestiveOn()) return null;
 
   const whatsapp = `https://wa.me/256773944288?text=${encodeURIComponent(
     'Hello MS Soft GSM, I would like to make a holiday order.'
