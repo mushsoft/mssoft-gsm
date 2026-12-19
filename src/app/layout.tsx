@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ConditionalHeader from "@/components/ConditionalHeader";
 import ConditionalFooter from "@/components/ConditionalFooter";
+import FestiveGreetingBar from "@/components/seasonal/FestiveGreetingBar";
 import VisitTracker from "@/components/VisitTracker";
 import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
 import { CartProvider } from "@/context/CartContext";
@@ -88,6 +89,7 @@ export default function RootLayout({
         <CartProvider>
           {/* Global Header (hidden on /studio, which renders full-screen) */}
           <ConditionalHeader />
+          <FestiveGreetingBar />
 
           {/* Main Content Area */}
           <div id="main-content" className="grow">

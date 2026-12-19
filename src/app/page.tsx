@@ -11,6 +11,8 @@ import HeroContent from '@/components/motion/HeroContent';
 import Marquee, { type MarqueeItem } from '@/components/motion/Marquee';
 import { StaggerGroup, StaggerItem } from '@/components/motion/StaggerGroup';
 import { TESTPOINT_TYPES } from '@/lib/testPointTypes';
+import Snowfall from '@/components/seasonal/Snowfall';
+import SeasonGreetingCard from '@/components/seasonal/SeasonGreetingCard';
 
 export const metadata = {
   title: 'Phones, Spare Parts & Technician Support Uganda',
@@ -192,6 +194,7 @@ export default async function HomePage() {
 
   return (
     <main data-page="home" className="mx-auto max-w-7xl space-y-10 px-4 py-8">
+      <Snowfall />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
@@ -204,6 +207,8 @@ export default async function HomePage() {
         <GlowOrbs />
         <HeroContent />
       </div>
+
+      <SeasonGreetingCard />
 
       <Marquee items={BRAND_TICKER} />
 
