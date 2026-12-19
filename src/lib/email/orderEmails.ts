@@ -1,6 +1,6 @@
 import 'server-only';
 import { getResendClient, getEmailFrom, isEmailConfigured } from './resend';
-import { festiveEmailLine } from '../season';
+import { brandedEmail } from './layout';
 
 export interface OrderEmailItem {
   title: string;
@@ -47,17 +47,14 @@ function emailShell(title: string, message: string, data: OrderEmailData): strin
       ? `<p style="margin:4px 0;color:#059669;font-size:13px;">Discount applied: -UGX ${data.discountAmount.toLocaleString('en-US')}</p>`
       : '';
 
-  return `
-    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#171717;">
-      <h1 style="font-size:18px;">${title}</h1>
-      <p style="font-size:14px;line-height:1.5;">Hi ${data.customerName}, ${message}</p>
+  const bodyHtml = `
+      <p style="font-size:14px;line-height:1.5;margin:0 0 14px;">Hi ${data.customerName}, ${message}</p>
       ${itemsTable(data.items)}
       ${discountLine}
       <p style="margin-top:12px;font-size:15px;font-weight:bold;">Total: UGX ${data.totalAmount.toLocaleString('en-US')}</p>
-      <p style="margin-top:16px;font-size:11px;color:#737373;">Order reference: ${data.txRef}</p>
-      ${festiveEmailLine()}
-    </div>
-  `;
+      <p style="margin-top:16px;font-size:11px;color:#737373;">Order reference: ${data.txRef}</p>`;
+
+  return brandedEmail({ heading: title, bodyHtml, festive: true });
 }
 
 async function sendOrderEmail(subject: string, html: string, to: string): Promise<void> {

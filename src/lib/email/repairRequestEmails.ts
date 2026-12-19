@@ -1,5 +1,6 @@
 import 'server-only';
 import { getResendClient, getEmailFrom, isEmailConfigured } from './resend';
+import { brandedEmail } from './layout';
 
 export interface RepairRequestNotificationData {
   requestId: string;
@@ -24,17 +25,14 @@ export async function sendRepairRequestNotification(data: RepairRequestNotificat
     ? `<p style="margin-top:12px;"><a href="${data.imageUrl}" style="color:#2563eb;">View attached photo</a></p>`
     : '';
 
-  const html = `
-    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#171717;">
-      <h1 style="font-size:18px;">New repair request</h1>
-      <p style="font-size:14px;line-height:1.5;">
+  const bodyHtml = `
+      <p style="font-size:14px;line-height:1.5;margin:0 0 12px;">
         <strong>${data.customerName}</strong> (${data.customerPhone}) asked about their <strong>${device}</strong>:
       </p>
       <p style="font-size:14px;line-height:1.5;background:#f5f5f5;padding:12px;border-radius:8px;">${data.problem}</p>
       ${imageRow}
-      <p style="margin-top:16px;font-size:11px;color:#737373;">Request ID: ${data.requestId}</p>
-    </div>
-  `;
+      <p style="margin-top:16px;font-size:11px;color:#737373;">Request ID: ${data.requestId}</p>`;
+  const html = brandedEmail({ heading: 'New repair request', bodyHtml });
 
   try {
     await getResendClient().emails.send({

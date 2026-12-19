@@ -1,6 +1,7 @@
 import 'server-only';
 import { prisma } from './prisma';
 import { getEmailFrom, getResendClient, isEmailConfigured } from './email/resend';
+import { brandedEmail } from './email/layout';
 
 // One call per customer-facing event: saves a message to the customer's
 // account inbox (My Account → Messages) and, unless an existing dedicated
@@ -29,13 +30,10 @@ async function sendNoticeEmail(to: string, name: string | null, notice: Customer
     notice.link && baseUrl
       ? `<p style="margin-top:20px;"><a href="${baseUrl}${notice.link}" style="background:#f59e0b;color:#000;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">View in my account</a></p>`
       : '';
-  const html = `
-    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#171717;">
-      <h1 style="font-size:18px;">${escapeHtml(notice.title)}</h1>
-      <p style="font-size:14px;line-height:1.5;">${name ? `Hi ${escapeHtml(name)}, ` : ''}${escapeHtml(notice.body)}</p>
-      ${button}
-      <p style="margin-top:24px;font-size:11px;color:#737373;">MS Soft GSM</p>
-    </div>`;
+  const bodyHtml = `
+      <p style="font-size:14px;line-height:1.5;margin:0;">${name ? `Hi ${escapeHtml(name)}, ` : ''}${escapeHtml(notice.body)}</p>
+      ${button}`;
+  const html = brandedEmail({ heading: escapeHtml(notice.title), bodyHtml, festive: true });
   try {
     await getResendClient().emails.send({ from: getEmailFrom(), to, subject: notice.title, html });
   } catch (error) {

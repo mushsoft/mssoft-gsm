@@ -1,7 +1,7 @@
 import 'server-only';
 import { getEmailFrom, getResendClient, isEmailConfigured } from './resend';
 import { SITE_URL, productLink } from '../siteLinks';
-import { festiveEmailLine } from '../season';
+import { brandedEmail } from './layout';
 
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -42,10 +42,8 @@ export async function sendReviewRequestEmail(data: ReviewRequestEmailData): Prom
     )
     .join('');
 
-  const html = `
-    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#171717;">
-      <h1 style="font-size:18px;">Thank you for your order</h1>
-      <p style="font-size:14px;line-height:1.5;">
+  const bodyHtml = `
+      <p style="font-size:14px;line-height:1.5;margin:0 0 14px;">
         Hi ${escapeHtml(data.customerName)}, order ${escapeHtml(data.orderRef)} is complete. How did we do?
         A quick star rating helps other customers and helps us improve.
       </p>
@@ -53,10 +51,8 @@ export async function sendReviewRequestEmail(data: ReviewRequestEmailData): Prom
       <p style="margin-top:20px;font-size:14px;line-height:1.5;">
         Anything we could do better, or a problem with your order? Reply to this email or
         <a href="${SITE_URL}/contact#feedback" style="color:#d97706;font-weight:bold;">send us feedback</a>.
-      </p>
-      ${festiveEmailLine()}
-      <p style="margin-top:24px;font-size:11px;color:#737373;">MS Soft GSM, Kampala</p>
-    </div>`;
+      </p>`;
+  const html = brandedEmail({ heading: 'Thank you for your order', bodyHtml, festive: true });
 
   const shopInbox = process.env.SHOP_NOTIFICATION_EMAIL;
   try {
@@ -91,17 +87,15 @@ export async function sendFeedbackNotification(data: FeedbackNotificationData): 
   }
 
   const stars = data.rating ? `${'★'.repeat(data.rating)}${'☆'.repeat(5 - data.rating)} (${data.rating}/5)` : 'No rating given';
-  const html = `
-    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#171717;">
-      <h1 style="font-size:18px;">New feedback</h1>
-      <p style="font-size:14px;line-height:1.5;">
+  const bodyHtml = `
+      <p style="font-size:14px;line-height:1.5;margin:0 0 8px;">
         <strong>${escapeHtml(data.name)}</strong> (${escapeHtml(data.email)})${data.signedIn ? ', signed in' : ''}
       </p>
       <p style="font-size:16px;color:#d97706;margin:8px 0;">${stars}</p>
       <p style="font-size:14px;line-height:1.5;background:#f5f5f5;padding:12px;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</p>
       <p style="margin-top:16px;font-size:13px;">Reply to this email to answer them directly.</p>
-      <p style="margin-top:8px;">${button(`${SITE_URL}/admin/feedback`, 'Open all feedback')}</p>
-    </div>`;
+      <p style="margin-top:8px;">${button(`${SITE_URL}/admin/feedback`, 'Open all feedback')}</p>`;
+  const html = brandedEmail({ heading: 'New feedback', bodyHtml });
 
   try {
     await getResendClient().emails.send({

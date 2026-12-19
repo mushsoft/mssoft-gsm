@@ -1,5 +1,6 @@
 import 'server-only';
 import { getResendClient, getEmailFrom, isEmailConfigured } from './resend';
+import { brandedEmail } from './layout';
 
 // Customer-typed text (usernames, notes) goes into these emails, so it's
 // escaped rather than interpolated raw.
@@ -36,16 +37,14 @@ export async function sendNewToolOrderNotification(data: ToolOrderEmailData): Pr
   const rows = data.details
     .map((d) => `<tr><td style="padding:4px 8px 4px 0;color:#737373;">${escapeHtml(d.label)}</td><td style="padding:4px 0;font-family:monospace;">${escapeHtml(d.value)}</td></tr>`)
     .join('');
-  const html = `
-    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#171717;">
-      <h1 style="font-size:18px;">New paid tool order</h1>
-      <p style="font-size:14px;"><strong>${escapeHtml(data.description)}</strong>: ${escapeHtml(data.total)}, paid from wallet</p>
-      <p style="font-size:14px;">${escapeHtml(data.customerName)} (${escapeHtml(data.customerEmail)})</p>
+  const bodyHtml = `
+      <p style="font-size:14px;margin:0 0 8px;"><strong>${escapeHtml(data.description)}</strong>: ${escapeHtml(data.total)}, paid from wallet</p>
+      <p style="font-size:14px;margin:0 0 8px;">${escapeHtml(data.customerName)} (${escapeHtml(data.customerEmail)})</p>
       <table style="font-size:14px;margin-top:8px;">${rows}</table>
       ${data.notes ? `<p style="font-size:14px;background:#f5f5f5;padding:12px;border-radius:8px;">${escapeHtml(data.notes)}</p>` : ''}
-      <p style="margin-top:16px;font-size:13px;">Load it, then mark it Done in Admin → Tool Orders.</p>
-      <p style="font-size:11px;color:#737373;">Order ID: ${data.orderId}</p>
-    </div>`;
+      <p style="margin-top:16px;font-size:13px;">Load it, then mark it Done in Admin, Tool Orders.</p>
+      <p style="font-size:11px;color:#737373;">Order ID: ${data.orderId}</p>`;
+  const html = brandedEmail({ heading: 'New paid tool order', bodyHtml });
   await send(to, `Tool order: ${data.description}`, html, { orderId: data.orderId });
 }
 
@@ -66,14 +65,12 @@ export async function sendTopUpProofNotification(data: TopUpProofEmailData): Pro
     console.warn('Top-up proof notification not sent (email not configured):', data.topUpId);
     return;
   }
-  const html = `
-    <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#171717;">
-      <h1 style="font-size:18px;">Wallet top-up to check</h1>
-      <p style="font-size:14px;"><strong>${escapeHtml(data.amount)}</strong> by ${escapeHtml(data.method)}: they paid ${escapeHtml(data.paid)}</p>
-      <p style="font-size:14px;">${escapeHtml(data.customerName)} (${escapeHtml(data.customerEmail)})</p>
+  const bodyHtml = `
+      <p style="font-size:14px;margin:0 0 8px;"><strong>${escapeHtml(data.amount)}</strong> by ${escapeHtml(data.method)}: they paid ${escapeHtml(data.paid)}</p>
+      <p style="font-size:14px;margin:0 0 8px;">${escapeHtml(data.customerName)} (${escapeHtml(data.customerEmail)})</p>
       ${data.reference ? `<p style="font-size:14px;">Transaction ID: <span style="font-family:monospace;">${escapeHtml(data.reference)}</span></p>` : ''}
       <p style="margin-top:16px;font-size:13px;">Check the money arrived, look at the screenshot, then approve or reject it in Admin, Wallets.</p>
-      <p style="font-size:11px;color:#737373;">Top-up ID: ${data.topUpId}</p>
-    </div>`;
+      <p style="font-size:11px;color:#737373;">Top-up ID: ${data.topUpId}</p>`;
+  const html = brandedEmail({ heading: 'Wallet top-up to check', bodyHtml });
   await send(to, `Top-up to check: ${data.amount} by ${data.method}`, html, { topUpId: data.topUpId });
 }
