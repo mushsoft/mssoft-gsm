@@ -1,5 +1,6 @@
 import 'server-only';
 import { getResendClient, getEmailFrom, isEmailConfigured } from './resend';
+import { festiveEmailLine } from '../season';
 
 export interface OrderEmailItem {
   title: string;
@@ -54,6 +55,7 @@ function emailShell(title: string, message: string, data: OrderEmailData): strin
       ${discountLine}
       <p style="margin-top:12px;font-size:15px;font-weight:bold;">Total: UGX ${data.totalAmount.toLocaleString('en-US')}</p>
       <p style="margin-top:16px;font-size:11px;color:#737373;">Order reference: ${data.txRef}</p>
+      ${festiveEmailLine()}
     </div>
   `;
 }

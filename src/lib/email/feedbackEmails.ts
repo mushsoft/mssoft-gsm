@@ -1,6 +1,7 @@
 import 'server-only';
 import { getEmailFrom, getResendClient, isEmailConfigured } from './resend';
 import { SITE_URL, productLink } from '../siteLinks';
+import { festiveEmailLine } from '../season';
 
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -53,6 +54,7 @@ export async function sendReviewRequestEmail(data: ReviewRequestEmailData): Prom
         Anything we could do better, or a problem with your order? Reply to this email or
         <a href="${SITE_URL}/contact#feedback" style="color:#d97706;font-weight:bold;">send us feedback</a>.
       </p>
+      ${festiveEmailLine()}
       <p style="margin-top:24px;font-size:11px;color:#737373;">MS Soft GSM, Kampala</p>
     </div>`;
 

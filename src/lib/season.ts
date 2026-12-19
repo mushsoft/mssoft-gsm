@@ -20,3 +20,10 @@ export function isFestiveOn(now: number = Date.now()): boolean {
 // The greeting shown in the top bar and the homepage card. Short hyphens only.
 export const FESTIVE_GREETING = 'Merry Christmas and a Happy New Year from MS Soft GSM';
 export const FESTIVE_SUBNOTE = 'Shopping for the holidays? Message us on WhatsApp and we deliver across Uganda.';
+
+// A warm one line holiday greeting for the bottom of customer emails. Returns
+// an empty string outside the festive window so emails stay plain off season.
+export function festiveEmailLine(now: number = Date.now()): string {
+  if (!isFestiveOn(now)) return '';
+  return `<p style="margin-top:16px;font-size:13px;color:#059669;font-weight:bold;">Merry Christmas and a Happy New Year from all of us at MS Soft GSM.</p>`;
+}

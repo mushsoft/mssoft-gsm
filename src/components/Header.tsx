@@ -23,6 +23,7 @@ import {
   Laptop,
   KeyRound,
   Code2,
+  Snowflake,
   type LucideIcon
 } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -30,6 +31,7 @@ import SiteLogo from '@/components/SiteLogo';
 import CartIcon from '@/components/cart/CartIcon';
 import SearchBar from '@/components/SearchBar';
 import { getSearchScope } from '@/lib/searchScope';
+import { isFestiveOn } from '@/lib/season';
 
 interface SubCategory {
   title: string;
@@ -193,6 +195,9 @@ export default function Header() {
   )}`;
   const primaryCategories = CATEGORIES.filter((cat) => PRIMARY_CATEGORY_TITLES.has(cat.title));
   const moreCategories = CATEGORIES.filter((cat) => !PRIMARY_CATEGORY_TITLES.has(cat.title));
+  // A tiny snowflake tucked by the logo during the holiday season. Turns itself
+  // off with the rest of the festive decorations (see src/lib/season.ts).
+  const festive = isFestiveOn();
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800">
@@ -225,8 +230,14 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2 sm:gap-4">
 
         {/* LOGO */}
-        <Link href="/" className="group shrink-0">
+        <Link href="/" className="group relative shrink-0">
           <SiteLogo size="sm" />
+          {festive && (
+            <Snowflake
+              aria-hidden="true"
+              className="absolute -right-2.5 -top-1.5 h-3.5 w-3.5 text-sky-400 drop-shadow-sm animate-pulse"
+            />
+          )}
         </Link>
 
         {/* SEARCH BAR (Desktop) — hidden on the home page by CSS (see above) */}
