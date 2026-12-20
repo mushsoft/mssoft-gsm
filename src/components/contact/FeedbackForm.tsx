@@ -57,10 +57,10 @@ export default function FeedbackForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-3 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4">
       <div>
-        <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-neutral-500">
+        <span id="feedback-rating-label" className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-neutral-500">
           How was your experience? (optional)
-        </label>
-        <div className="flex gap-1">
+        </span>
+        <div className="flex gap-1" role="group" aria-labelledby="feedback-rating-label">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
@@ -82,8 +82,8 @@ export default function FeedbackForm() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder="Your name" autoComplete="name" disabled={sending} className={inputClass} />
-        <input value={email} onChange={(e) => setEmail(e.target.value)} required type="email" maxLength={160} placeholder="Your email" autoComplete="email" disabled={sending} className={inputClass} />
+        <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} placeholder="Your name" aria-label="Your name" autoComplete="name" disabled={sending} className={inputClass} />
+        <input value={email} onChange={(e) => setEmail(e.target.value)} required type="email" maxLength={160} placeholder="Your email" aria-label="Your email" autoComplete="email" disabled={sending} className={inputClass} />
       </div>
       <textarea
         value={message}
@@ -93,6 +93,7 @@ export default function FeedbackForm() {
         maxLength={2000}
         rows={4}
         placeholder="Tell us what went well, what we can do better, or ask a question..."
+        aria-label="Your message"
         disabled={sending}
         className={inputClass}
       />
