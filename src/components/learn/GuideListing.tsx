@@ -212,6 +212,27 @@ export default async function GuideListing({
         })}
       </nav>
 
+      {/* Prominent entry point to the grouped chipset and flashing guides.
+          Only on the main Repair landing: on the Software tab the Flashing
+          chip is already right there. */}
+      {category === 'REPAIR' && (
+        <Link
+          href="/learn-to-repair/software-tips?topic=Flashing"
+          className="group flex items-center gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 transition-colors hover:border-amber-500/60 hover:bg-amber-500/10"
+        >
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-500">
+            <Cpu className="h-6 w-6" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-black text-neutral-900 dark:text-white">Phone Flashing &amp; Chipsets</div>
+            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+              EDL, BROM, Odin, fastboot, testpoints, IMEI and more. Technician guides for every chipset.
+            </p>
+          </div>
+          <span className="shrink-0 text-xs font-bold text-amber-500 group-hover:underline">Open →</span>
+        </Link>
+      )}
+
       {guides.length > 0 && (
         <div className="space-y-3">
           {/* Results update as you type (no page reload) and keep the chosen

@@ -1,13 +1,14 @@
 import Link from 'next/link';
-import { 
-  Wrench, 
-  ShieldCheck, 
-  Truck, 
-  Headphones, 
-  Phone, 
-  MapPin, 
-  Flame, 
+import {
+  Wrench,
+  ShieldCheck,
+  Truck,
+  Headphones,
+  Phone,
+  MapPin,
+  Flame,
   Sparkles,
+  Cpu,
   MessageCircle
 } from 'lucide-react';
 import SiteLogo from '@/components/SiteLogo';
@@ -181,6 +182,12 @@ export default function Footer() {
               <li>
                 <Link href="/wholesale" className="hover:text-amber-400 transition-colors">
                   Technician Wholesale
+                </Link>
+              </li>
+              <li>
+                <Link href="/learn-to-repair/software-tips?topic=Flashing" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <Cpu className="w-4 h-4" />
+                  <span>Phone Flashing Guides</span>
                 </Link>
               </li>
             </ul>
