@@ -60,7 +60,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0a0a0a",
-  colorScheme: "dark",
+  // The site defaults to dark but offers a real light theme (see ThemeToggle),
+  // so declare both. With only "dark", the browser rendered native controls
+  // (dropdowns, number inputs, scrollbars, autofill) dark even on the light
+  // theme. Dark is listed first as the default preference.
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
