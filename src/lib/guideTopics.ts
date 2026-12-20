@@ -7,8 +7,22 @@
 
 import { rankByRelevance, tokenizeQuery } from './searchQuery';
 
-export const SOFTWARE_TOPICS = ['iPhone', 'Android', 'Windows', 'Linux', 'General'] as const;
+export const SOFTWARE_TOPICS = ['Flashing', 'iPhone', 'Android', 'Windows', 'Linux', 'General'] as const;
 export type SoftwareTopic = (typeof SOFTWARE_TOPICS)[number];
+
+// "Flashing" groups all the chipset, flash-mode and firmware tips (EDL, BROM,
+// Odin, fastboot, META, testpoints, IMEI restore, ...) under one chip a client
+// can click, instead of scattering them across iPhone/Android/General by
+// brand. Detected from the title and text so an admin needs no extra field.
+const FLASHING_RULE =
+  /\b(flashing|flash tool|flash firmware|firmware|chipset|snapdragon|mediatek|unisoc|spreadtrum|exynos|kirin|tensor|qualcomm|edl|9008|brom|preloader|fastboot\w*|bootloader|fastbootd|odin|scatter|qfil|spd|meta mode|factory mode|ftm|testpoint|sideload|dfu|ipsw|imei|baseband)\b/;
+
+// A software tip's chip: flashing tips first, otherwise grouped by brand.
+export function softwareTopicFor(guide: { title: string; content?: string; brand: string }): SoftwareTopic {
+  const text = `${guide.title} ${guide.content ?? ''}`.toLowerCase();
+  if (FLASHING_RULE.test(text)) return 'Flashing';
+  return topicForBrand(guide.brand);
+}
 
 const BRAND_TOPIC: Record<string, SoftwareTopic> = {
   apple: 'iPhone',

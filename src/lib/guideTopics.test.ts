@@ -5,6 +5,7 @@ import {
   parseShowCount,
   parseTopic,
   searchGuides,
+  softwareTopicFor,
   topicForBrand,
 } from './guideTopics';
 
@@ -53,6 +54,23 @@ const guide = (title: string, brand = '', content = '', toolsUsed: string[] = []
   modelName,
   toolsUsed,
   content,
+});
+
+describe('softwareTopicFor', () => {
+  it('groups chipset, mode and firmware tips under Flashing', () => {
+    expect(softwareTopicFor({ title: 'Qualcomm Snapdragon: EDL 9008 Flashing Basics', brand: 'Qualcomm', content: '' })).toBe('Flashing');
+    expect(softwareTopicFor({ title: 'MediaTek (MTK): BROM and Preloader Flashing', brand: 'MediaTek', content: '' })).toBe('Flashing');
+    expect(softwareTopicFor({ title: 'ADB, Fastboot and Fastbootd: The Command Modes', brand: 'All brands', content: '' })).toBe('Flashing');
+    expect(softwareTopicFor({ title: 'Apple A-series: DFU, Recovery and Restore', brand: 'Apple', content: '' })).toBe('Flashing');
+    // Detects from the body too, not only the title.
+    expect(softwareTopicFor({ title: 'Reviving a dead itel', brand: 'All brands', content: 'Enter BROM over a testpoint and flash the scatter.' })).toBe('Flashing');
+  });
+
+  it('falls back to the brand topic for ordinary software tips', () => {
+    expect(softwareTopicFor({ title: 'Free up storage on your iPhone', brand: 'Apple', content: 'Delete large videos.' })).toBe('iPhone');
+    expect(softwareTopicFor({ title: 'Turn on Wi-Fi calling', brand: 'Samsung', content: 'Open settings.' })).toBe('Android');
+    expect(softwareTopicFor({ title: 'Speed up a slow PC', brand: 'Microsoft', content: 'Disable startup apps.' })).toBe('Windows');
+  });
 });
 
 describe('topicForBrand', () => {

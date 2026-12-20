@@ -12,7 +12,7 @@ import {
   parseShowCount,
   parseTopic,
   searchGuides,
-  topicForBrand,
+  softwareTopicFor,
 } from '@/lib/guideTopics';
 import LiveSearchBox from '@/components/LiveSearchBox';
 import Reveal from '@/components/motion/Reveal';
@@ -129,7 +129,7 @@ export default async function GuideListing({
         ? [...HARDWARE_TOPICS]
         : Array.from(new Set(guides.map((g) => g.brand).filter(Boolean))).sort();
   const chipOf = (g: (typeof guides)[number]) =>
-    category === 'SOFTWARE' ? topicForBrand(g.brand) : category === 'HARDWARE' ? hardwareTopicFor(g.title) : g.brand;
+    category === 'SOFTWARE' ? softwareTopicFor(g) : category === 'HARDWARE' ? hardwareTopicFor(g.title) : g.brand;
 
   const filtered = selectedChip ? searched.filter((g) => chipOf(g) === selectedChip) : searched;
   const chips = [
