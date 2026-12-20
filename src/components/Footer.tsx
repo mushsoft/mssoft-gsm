@@ -89,9 +89,9 @@ export default function Footer() {
 
             {/* Quick Location & Phone */}
             <div className="space-y-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 pt-1">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-amber-500" />
-                <span>Kampala, Uganda</span>
+              <div className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <span>Kampala Centre Point, AC 19, opposite ABSA Bank, Kampala, Uganda</span>
               </div>
               <a href="tel:+256755754880" className="flex items-center gap-2 hover:text-amber-500 dark:hover:text-amber-400 transition-colors w-fit">
                 <Phone className="w-4 h-4 text-amber-500" />

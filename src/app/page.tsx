@@ -1,5 +1,19 @@
 import Link from 'next/link';
-import { Laptop, Layers, MessageCircle, Package, Smartphone, Stethoscope, Wrench, type LucideIcon } from 'lucide-react';
+import {
+  BadgeCheck,
+  GraduationCap,
+  Laptop,
+  Layers,
+  MessageCircle,
+  Package,
+  ShieldCheck,
+  Smartphone,
+  Stethoscope,
+  Store,
+  Truck,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import AutoRefresh from '@/components/AutoRefresh';
@@ -225,27 +239,37 @@ export default async function HomePage() {
         </div>
       )}
 
-      {/* Trust Strip */}
-      <StaggerGroup className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { number: '01', title: 'Original & Copy Parts', blurb: 'Clearly labelled' },
-          { number: '02', title: 'Fast Delivery', blurb: 'Kampala, Uganda-wide on request' },
-          { number: '03', title: 'WhatsApp Support', blurb: 'A technician replies' },
-          { number: '04', title: 'Repair Guidance', blurb: 'Free technician tips' },
-        ].map(({ number, title, blurb }) => (
-          <StaggerItem key={title}>
-            <div className="flex h-full items-center gap-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-4 transition-colors hover:border-neutral-300 dark:hover:border-neutral-700">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-amber-500/30 bg-amber-500/10 font-mono text-[10px] font-bold text-amber-500">
-                {number}
+      {/* Why shop with us */}
+      <section aria-labelledby="why-us">
+        <div className="mb-4">
+          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-amber-500">Why MS Soft GSM</div>
+          <h2 id="why-us" className="mt-1 text-xl font-black tracking-tight text-neutral-900 dark:text-white sm:text-2xl">
+            Reasons technicians and customers trust us
+          </h2>
+        </div>
+        <StaggerGroup className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {[
+            { icon: ShieldCheck, title: 'Tested, with warranty', blurb: 'Warranty on every sale. Physical and liquid damage not covered.' },
+            { icon: BadgeCheck, title: 'Genuine & quality parts', blurb: 'Original or quality copy, clearly labelled on each listing.' },
+            { icon: Store, title: 'A real Kampala shop', blurb: 'Visit us at Centre Point, AC 19, opposite ABSA Bank.' },
+            { icon: Truck, title: 'Fast delivery', blurb: 'Across Kampala, and Uganda-wide on request.' },
+            { icon: MessageCircle, title: 'Real technician support', blurb: 'A technician replies on WhatsApp, not a chatbot.' },
+            { icon: GraduationCap, title: 'Free repair guidance', blurb: 'Guides and tips in our Learn to Repair hub.' },
+          ].map(({ icon: Icon, title, blurb }) => (
+            <StaggerItem key={title}>
+              <div className="flex h-full items-start gap-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 p-4 transition-colors hover:border-neutral-300 dark:hover:border-neutral-700">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-500">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-neutral-900 dark:text-white sm:text-sm">{title}</div>
+                  <div className="mt-0.5 text-[11px] leading-snug text-neutral-500 dark:text-neutral-400">{blurb}</div>
+                </div>
               </div>
-              <div>
-                <div className="text-xs font-bold text-neutral-900 dark:text-white">{title}</div>
-                <div className="text-[10px] text-neutral-500 dark:text-neutral-400">{blurb}</div>
-              </div>
-            </div>
-          </StaggerItem>
-        ))}
-      </StaggerGroup>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
+      </section>
 
       {/* Technician Lane CTA — not Reveal-wrapped; it sits directly above the
           first product rail, so scroll-triggered fade-in read as a dead gap
