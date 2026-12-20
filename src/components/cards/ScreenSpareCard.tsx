@@ -50,6 +50,8 @@ export const ScreenSpareCard: React.FC<ScreenSpareCardProps> = ({
         <img
           src={spare.image}
           alt={spare.title}
+          loading="lazy"
+          decoding="async"
           className="h-full w-auto object-contain group-hover:scale-105 transition-transform duration-300"
         />
       </div>
