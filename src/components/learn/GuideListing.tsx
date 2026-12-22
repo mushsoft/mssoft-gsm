@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Code2, Cpu, GraduationCap, PlayCircle, Sparkles, Wrench } from 'lucide-react';
+import { ArrowLeft, Code2, Cpu, Download, GraduationCap, PlayCircle, Sparkles, Wrench } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import type { GuideCategory } from '@/lib/validateRepairGuide';
 import {
@@ -230,6 +230,25 @@ export default async function GuideListing({
             </p>
           </div>
           <span className="shrink-0 text-xs font-bold text-amber-500 group-hover:underline">Open →</span>
+        </Link>
+      )}
+
+      {/* Free tool: the branded Windows driver pack, next to the flashing guides. */}
+      {category === 'REPAIR' && (
+        <Link
+          href="/driver-pack"
+          className="group flex items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-5 transition-colors hover:border-amber-500/60 dark:border-neutral-800 dark:bg-neutral-900"
+        >
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-500">
+            <Download className="h-6 w-6" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-black text-neutral-900 dark:text-white">Phone Driver Pack (free)</div>
+            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+              One Windows installer for ADB, Fastboot and the MediaTek/Qualcomm flashing drivers. Works on Windows 7 to 11.
+            </p>
+          </div>
+          <span className="shrink-0 text-xs font-bold text-amber-500 group-hover:underline">Download →</span>
         </Link>
       )}
 

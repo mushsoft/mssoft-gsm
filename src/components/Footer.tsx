@@ -9,6 +9,7 @@ import {
   Flame,
   Sparkles,
   Cpu,
+  Download,
   MessageCircle
 } from 'lucide-react';
 import SiteLogo from '@/components/SiteLogo';
@@ -188,6 +189,12 @@ export default function Footer() {
                 <Link href="/learn-to-repair/software-tips?topic=Flashing" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
                   <Cpu className="w-4 h-4" />
                   <span>Phone Flashing Guides</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/driver-pack" className="hover:text-amber-400 transition-colors flex items-center gap-1.5">
+                  <Download className="w-4 h-4" />
+                  <span>Phone Driver Pack</span>
                 </Link>
               </li>
             </ul>
