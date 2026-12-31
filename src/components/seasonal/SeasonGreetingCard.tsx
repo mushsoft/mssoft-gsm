@@ -1,26 +1,26 @@
-import { Snowflake, Sparkles } from 'lucide-react';
+import { PartyPopper, Sparkles } from 'lucide-react';
 import { isFestiveOn, FESTIVE_GREETING, FESTIVE_SUBNOTE } from '@/lib/season';
 
-// A small, warm Season's Greetings card for the homepage. Server component.
+// A small, warm New Year card for the homepage. Server component.
 export default function SeasonGreetingCard() {
   if (!isFestiveOn()) return null;
 
   const whatsapp = `https://wa.me/256773944288?text=${encodeURIComponent(
-    'Hello MS Soft GSM, I would like to make a holiday order.'
+    'Happy New Year MS Soft GSM! I would like to make an order.'
   )}`;
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-red-500/20 bg-linear-to-br from-red-600/10 via-white to-emerald-600/10 p-6 text-center dark:from-red-500/10 dark:via-neutral-900 dark:to-emerald-500/10 sm:p-8">
-      <div className="pointer-events-none absolute -right-6 -top-6 text-red-500/15">
-        <Snowflake className="h-28 w-28" />
+    <section className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-linear-to-br from-amber-500/15 via-white to-amber-500/10 p-6 text-center dark:via-neutral-900 sm:p-8">
+      <div className="pointer-events-none absolute -right-6 -top-6 text-amber-500/20">
+        <PartyPopper className="h-28 w-28" />
       </div>
-      <div className="pointer-events-none absolute -bottom-6 -left-6 text-emerald-500/15">
+      <div className="pointer-events-none absolute -bottom-6 -left-6 text-amber-500/20">
         <Sparkles className="h-24 w-24" />
       </div>
       <div className="relative">
-        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-red-500">
-          <Snowflake className="h-3 w-3" />
-          Season&apos;s Greetings
+        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+          <Sparkles className="h-3 w-3" />
+          New Year Wishes
         </div>
         <h2 className="text-xl font-black tracking-tight text-neutral-900 dark:text-white sm:text-2xl">
           {FESTIVE_GREETING}
