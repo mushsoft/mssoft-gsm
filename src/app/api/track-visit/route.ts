@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { rateLimit, getClientIp } from '@/lib/rateLimit';
+import { memoryRateLimit } from '@/lib/memoryRateLimit';
+import { getClientIp } from '@/lib/rateLimit';
 
 const MAX_FIELD_LENGTH = 500;
 const PRODUCT_PATH_PATTERN = /^\/shop\/product\/([^/?#]+)/;
 
 export async function POST(req: Request) {
   // Generous cap — this fires on every page navigation, not a user action.
-  const { allowed } = rateLimit(`track-visit:${getClientIp(req)}`, 120, 60 * 1000);
+  // In-memory on purpose: a rough cap is enough here, and not worth an extra
+  // database write per page view.
+  const { allowed } = memoryRateLimit(`track-visit:${getClientIp(req)}`, 120, 60 * 1000);
   if (!allowed) return NextResponse.json({ success: false }, { status: 429 });
 
   const body = await req.json().catch(() => null);

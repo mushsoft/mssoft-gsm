@@ -519,3 +519,13 @@ model UnlockService {
 
   @@index([active, order])
 }
+
+// Request counters shared by every server instance, see src/lib/rateLimit.ts.
+// Rows are disposable: clearing the table only resets everyone's limits.
+model RateLimit {
+  key     String   @id // SHA-256 of "<route>:<ip or customer id>"
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}

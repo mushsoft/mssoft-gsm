@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: 'Please log in to pay from your wallet.' }, { status: 401 });
   }
 
-  const { allowed, retryAfterSeconds } = rateLimit(`tool-order:${customer.id}`, 20, 10 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`tool-order:${customer.id}`, 20, 10 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many orders. Try again in ${retryAfterSeconds}s.` },

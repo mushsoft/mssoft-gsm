@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: 'Please sign in to ask a technician' }, { status: 401 });
   }
 
-  const { allowed, retryAfterSeconds } = rateLimit(`repair-request:${getClientIp(req)}`, 5, 15 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`repair-request:${getClientIp(req)}`, 5, 15 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many requests. Try again in ${retryAfterSeconds}s.` },

@@ -7,7 +7,7 @@ import { sendFeedbackNotification } from '@/lib/email/feedbackEmails';
 
 // Public: anyone can send feedback, signed in or not.
 export async function POST(req: Request) {
-  const { allowed, retryAfterSeconds } = rateLimit(`feedback:${getClientIp(req)}`, 5, 10 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`feedback:${getClientIp(req)}`, 5, 10 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many messages. Please try again in ${Math.ceil(retryAfterSeconds / 60)} minutes.` },

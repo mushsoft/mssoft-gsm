@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: 'Please log in to top up.' }, { status: 401 });
   }
 
-  const { allowed, retryAfterSeconds } = rateLimit(`wallet-topup-proof:${customer.id}`, 6, 10 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`wallet-topup-proof:${customer.id}`, 6, 10 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many top-up attempts. Try again in ${retryAfterSeconds}s.` },

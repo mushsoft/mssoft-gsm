@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: 'Sign in to leave a review' }, { status: 401 });
   }
 
-  const { allowed, retryAfterSeconds } = rateLimit(`review-create:${customer.id}`, 10, 10 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`review-create:${customer.id}`, 10, 10 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many reviews submitted. Try again in ${retryAfterSeconds}s.` },

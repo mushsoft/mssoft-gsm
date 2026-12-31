@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { allowed, retryAfterSeconds } = rateLimit(`admin-mfa-verify:${getClientIp(req)}`, 8, 5 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`admin-mfa-verify:${getClientIp(req)}`, 8, 5 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many attempts. Try again in ${retryAfterSeconds}s.` },

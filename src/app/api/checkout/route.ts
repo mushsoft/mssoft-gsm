@@ -99,7 +99,7 @@ function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: number): Pr
 }
 
 export async function POST(req: Request) {
-  const { allowed, retryAfterSeconds } = rateLimit(`checkout:${getClientIp(req)}`, 10, 10 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`checkout:${getClientIp(req)}`, 10, 10 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many checkout attempts. Try again in ${retryAfterSeconds}s.` },

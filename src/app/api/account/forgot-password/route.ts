@@ -3,7 +3,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(req: Request) {
-  const { allowed, retryAfterSeconds } = rateLimit(`forgot-password:${getClientIp(req)}`, 5, 15 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`forgot-password:${getClientIp(req)}`, 5, 15 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many attempts. Try again in ${retryAfterSeconds}s.` },

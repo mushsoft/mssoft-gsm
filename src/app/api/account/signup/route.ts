@@ -54,7 +54,7 @@ function duplicateResponse(field: DuplicateField) {
 }
 
 export async function POST(req: Request) {
-  const { allowed, retryAfterSeconds } = rateLimit(`account-signup:${getClientIp(req)}`, 5, 15 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`account-signup:${getClientIp(req)}`, 5, 15 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many attempts. Try again in ${retryAfterSeconds}s.` },

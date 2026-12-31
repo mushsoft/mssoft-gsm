@@ -4,7 +4,7 @@ import { rateLimit, getClientIp } from '@/lib/rateLimit';
 import { isValidEmail } from '@/lib/validation';
 
 export async function POST(req: Request) {
-  const { allowed, retryAfterSeconds } = rateLimit(`account-login:${getClientIp(req)}`, 10, 5 * 60 * 1000);
+  const { allowed, retryAfterSeconds } = await rateLimit(`account-login:${getClientIp(req)}`, 10, 5 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json(
       { success: false, error: `Too many attempts. Try again in ${retryAfterSeconds}s.` },

@@ -1,60 +1,46 @@
-// In-memory sliding-window rate limiter. No 'server-only' guard here — unlike
-// the auth/email/API-key modules elsewhere in src/lib, this holds no secrets,
-// so the worst case of an accidental client bundle is dead weight, not a
-// leak. Left importable from plain Node (e.g. vitest) for that reason too. Deliberately not backed by Redis/
-// Upstash — this app runs as a single Node process (no serverless/multi-
-// instance deployment target configured anywhere in this repo), so a
-// module-level Map is a real, correct limiter here, not a shortcut. If this
-// ever moves to a multi-instance deployment, swap the store for a shared one
-// (Upstash Ratelimit, etc.) — the call sites below wouldn't need to change.
+import { createHash } from 'node:crypto';
+import * as Sentry from '@sentry/nextjs';
+import { memoryRateLimit, type RateLimitResult } from './memoryRateLimit';
+import { prisma } from './prisma';
 
-interface Bucket {
-  count: number;
-  windowStart: number;
-}
-
-const buckets = new Map<string, Bucket>();
-
-// Periodic sweep so the Map doesn't grow unbounded over the process
-// lifetime — buckets older than 10 minutes are stale for any window size
-// used in this app.
-const SWEEP_INTERVAL_MS = 10 * 60 * 1000;
-let lastSweep = Date.now();
-function sweepIfDue() {
-  const now = Date.now();
-  if (now - lastSweep < SWEEP_INTERVAL_MS) return;
-  lastSweep = now;
-  for (const [key, bucket] of buckets) {
-    if (now - bucket.windowStart > SWEEP_INTERVAL_MS) buckets.delete(key);
-  }
-}
-
-export interface RateLimitResult {
-  allowed: boolean;
-  retryAfterSeconds: number;
-}
+// Share of new windows that also clear out expired rows, so the table stays
+// small without a scheduled job.
+const CLEANUP_CHANCE = 0.01;
 
 /**
- * Fixed-window limiter: `limit` requests per `windowMs`, keyed by caller-
- * supplied string (route name + IP). Returns whether this call is allowed.
+ * Fixed-window limiter: `limit` requests per `windowMs`, keyed by a caller-
+ * supplied string (route name + IP or customer id). Counts live in Postgres so
+ * every server instance shares them. One upsert does the whole check, so
+ * simultaneous requests can't slip past the limit, and the database's clock is
+ * the only one used.
  */
-export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
-  sweepIfDue();
-  const now = Date.now();
-  const bucket = buckets.get(key);
+export async function rateLimit(key: string, limit: number, windowMs: number): Promise<RateLimitResult> {
+  // Hashed so the table doesn't hold a list of visitors' IP addresses.
+  const id = createHash('sha256').update(key).digest('hex');
+  try {
+    const [row] = await prisma.$queryRaw<{ count: number; retryAfterSeconds: number }[]>`
+      INSERT INTO "RateLimit" AS r ("key", "count", "resetAt")
+      VALUES (${id}, 1, now() + make_interval(secs => ${windowMs / 1000}::double precision))
+      ON CONFLICT ("key") DO UPDATE SET
+        "count" = CASE WHEN r."resetAt" <= now() THEN 1 ELSE LEAST(r."count" + 1, ${limit + 1}::int) END,
+        "resetAt" = CASE WHEN r."resetAt" <= now() THEN EXCLUDED."resetAt" ELSE r."resetAt" END
+      RETURNING "count", CEIL(EXTRACT(EPOCH FROM ("resetAt" - now())))::int AS "retryAfterSeconds"`;
 
-  if (!bucket || now - bucket.windowStart >= windowMs) {
-    buckets.set(key, { count: 1, windowStart: now });
-    return { allowed: true, retryAfterSeconds: 0 };
+    if (row.count === 1 && Math.random() < CLEANUP_CHANCE) {
+      await prisma.$executeRaw`DELETE FROM "RateLimit" WHERE "resetAt" <= now()`.catch((error) =>
+        console.error('Rate limit cleanup failed', error)
+      );
+    }
+
+    if (row.count <= limit) return { allowed: true, retryAfterSeconds: 0 };
+    return { allowed: false, retryAfterSeconds: Math.max(1, row.retryAfterSeconds) };
+  } catch (error) {
+    // Don't lock everyone out because the database hiccupped, but don't drop
+    // the limit either.
+    console.error('Shared rate limit unavailable, using the in-memory one', error);
+    Sentry.captureException(error);
+    return memoryRateLimit(key, limit, windowMs);
   }
-
-  if (bucket.count < limit) {
-    bucket.count += 1;
-    return { allowed: true, retryAfterSeconds: 0 };
-  }
-
-  const retryAfterSeconds = Math.ceil((bucket.windowStart + windowMs - now) / 1000);
-  return { allowed: false, retryAfterSeconds };
 }
 
 /** Best-effort caller IP from standard proxy headers, falling back to a shared bucket if absent. */
