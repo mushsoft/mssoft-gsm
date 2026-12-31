@@ -1,5 +1,6 @@
+import * as Sentry from '@sentry/nextjs';
 import { prisma } from './prisma';
-import { sendPaymentConfirmedEmail } from './email/orderEmails';
+import { sendOversoldAlert, sendPaymentConfirmedEmail } from './email/orderEmails';
 import { notifyCustomer } from './notifications';
 
 // Shared by the Flutterwave webhook (automatic) and the admin "Mark as
@@ -17,13 +18,29 @@ import { notifyCustomer } from './notifications';
 // consequences (stock decrement, coupon release) commit or roll back
 // together — never partially applied.
 
-export async function markOrderPaid(orderId: string): Promise<{ transitioned: boolean }> {
+// options.recoverFailed: also accept a FAILED order. Only for the webhooks,
+// after the gateway itself confirmed the money arrived (the customer retried
+// on the same payment page, or an earlier answer was wrong).
+export async function markOrderPaid(
+  orderId: string,
+  options: { recoverFailed?: boolean } = {}
+): Promise<{ transitioned: boolean }> {
+  // Products that were sold to someone else before this payment arrived.
+  const oversold: { title: string; short: number }[] = [];
   const order = await prisma.$transaction(async (tx) => {
     const updateResult = await tx.order.updateMany({
       where: { id: orderId, paymentStatus: 'PENDING' },
       data: { paymentStatus: 'SUCCESSFUL' },
     });
-    if (updateResult.count === 0) return null;
+    let recovered = false;
+    if (updateResult.count === 0 && options.recoverFailed) {
+      const recovery = await tx.order.updateMany({
+        where: { id: orderId, paymentStatus: 'FAILED' },
+        data: { paymentStatus: 'SUCCESSFUL' },
+      });
+      recovered = recovery.count > 0;
+    }
+    if (updateResult.count === 0 && !recovered) return null;
 
     const fullOrder = await tx.order.findUniqueOrThrow({
       where: { id: orderId },
@@ -34,16 +51,36 @@ export async function markOrderPaid(orderId: string): Promise<{ transitioned: bo
     // shared pooled connection have triggered a Postgres protocol error in
     // this environment (see ReviewsSection.tsx, adminDashboard.ts).
     for (const item of fullOrder.items) {
-      await tx.product.update({
+      const product = await tx.product.update({
         where: { id: item.productId },
         data: { stock: { decrement: item.quantity } },
       });
+      // The customer has already paid, so the order stands. Stock is left
+      // negative on purpose: it's how many are owed, and a refund's restock
+      // brings it back to the right number.
+      if (product.stock < 0) {
+        oversold.push({ title: product.title, short: Math.min(item.quantity, -product.stock) });
+      }
+    }
+
+    // markOrderFailed gave this order's coupon use back; take it again.
+    if (recovered && fullOrder.couponCode) {
+      await tx.coupon.update({ where: { code: fullOrder.couponCode }, data: { usedCount: { increment: 1 } } });
     }
 
     return fullOrder;
   });
 
   if (!order) return { transitioned: false };
+
+  if (oversold.length > 0) {
+    console.error('Paid order needs more stock than the shop has', { orderId, oversold });
+    Sentry.captureMessage('Paid order needs more stock than the shop has', {
+      level: 'warning',
+      extra: { orderId, txRef: order.txRef, oversold },
+    });
+    await sendOversoldAlert({ txRef: order.txRef, items: oversold });
+  }
 
   // The order is already committed as paid at this point — an email
   // failure here (Resend hiccup, bad key) must never look like the payment
@@ -103,7 +140,7 @@ export async function markOrderFailed(orderId: string, options: { notify?: boole
       { customerId: order.customerId, email: order.customerEmail, name: order.customerName },
       {
         title: 'Payment not completed',
-        body: `We couldn't confirm payment for order ${orderRef(order.txRef)}, so it has been cancelled. You haven't been charged for it. You can place the order again any time.`,
+        body: `We couldn't confirm payment for order ${orderRef(order.txRef)}, so it hasn't gone through. If money left your account, message us with the transaction ID and we'll sort it out. Otherwise you can place the order again any time.`,
         link: '/account/orders',
       }
     );

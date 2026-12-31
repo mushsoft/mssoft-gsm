@@ -4,21 +4,25 @@ import type { WalletTransaction } from '@prisma/client';
 import { prisma } from './prisma';
 import { notifyCustomerById } from './notifications';
 import { getPawapayDeposit, verifyFlutterwaveTransaction } from './paymentGateways';
+import { flutterwaveOutcome, pawapayOutcome, type PaymentOutcome } from './paymentOutcome';
 import { formatUsdCents } from './walletAmounts';
 
 // Customer wallet: a prepaid USD balance (cents) for unlock-tool purchases.
 //
 // The balance on Customer.walletBalanceCents only ever changes inside the
 // same DB transaction that moves a WalletTransaction to COMPLETED, and only
-// if that row was still PENDING — the same atomic guard markOrderPaid uses —
+// if that row was not COMPLETED yet — the same atomic guard markOrderPaid uses —
 // so a gateway redelivering its webhook, or an admin approving while a
 // webhook arrives, can never credit a top-up twice.
 
-export async function completeTopUp(id: string): Promise<{ transitioned: boolean }> {
+// options.recoverFailed: also accept a FAILED top-up. Only for the webhooks,
+// after the gateway itself confirmed the money arrived.
+export async function completeTopUp(id: string, options: { recoverFailed?: boolean } = {}): Promise<{ transitioned: boolean }> {
   const topUp = await prisma.$transaction(async (tx) => {
     const moved = await tx.walletTransaction.updateMany({
-      where: { id, type: 'TOPUP', status: 'PENDING' },
-      data: { status: 'COMPLETED', completedAt: new Date() },
+      where: { id, type: 'TOPUP', status: options.recoverFailed ? { in: ['PENDING', 'FAILED'] } : 'PENDING' },
+      // A note on a recovered top-up is the old failure reason.
+      data: { status: 'COMPLETED', completedAt: new Date(), ...(options.recoverFailed ? { note: null } : {}) },
     });
     if (moved.count === 0) return null;
     const row = await tx.walletTransaction.findUniqueOrThrow({ where: { id } });
@@ -77,13 +81,31 @@ const retryLater: WebhookResult = {
   body: { success: false, error: 'Verification temporarily unavailable' },
 };
 
+async function applyTopUpOutcome(topUp: WalletTransaction, outcome: PaymentOutcome, gatewayAnswer: object): Promise<WebhookResult> {
+  if (outcome === 'paid') {
+    await completeTopUp(topUp.id, { recoverFailed: true });
+  } else if (outcome === 'failed') {
+    await failTopUp(topUp.id);
+  } else if (outcome === 'mismatch') {
+    // Money may have moved, so leave the top-up alone and get a person to look.
+    console.error('Payment does not match the wallet top-up (needs a manual check)', { txRef: topUp.txRef, gatewayAnswer });
+    Sentry.captureMessage('Payment does not match the wallet top-up', {
+      level: 'error',
+      extra: { txRef: topUp.txRef, expectedUgx: topUp.amountUgx },
+    });
+  }
+  // 'pending': wait for the gateway's next call.
+  return ok;
+}
+
 export async function handleFlutterwaveTopUpWebhook(txRef: string, transactionId: string | number): Promise<WebhookResult> {
   const topUp = await prisma.walletTransaction.findUnique({ where: { txRef } });
   if (!topUp || topUp.type !== 'TOPUP') {
     console.error('Flutterwave webhook received for unknown wallet top-up', { txRef });
     return { status: 404, body: { success: false, error: 'Top-up not found' } };
   }
-  if (topUp.status !== 'PENDING') return ok;
+  // FAILED is still checked: a retry on the same payment page may be paid.
+  if (topUp.status === 'COMPLETED') return ok;
 
   const verification = await verifyFlutterwaveTransaction(transactionId);
   if (verification.kind === 'transient') {
@@ -93,26 +115,11 @@ export async function handleFlutterwaveTopUpWebhook(txRef: string, transactionId
   }
 
   const tx = verification.data;
-  const verified =
-    tx.status === 'successful' &&
-    tx.tx_ref === topUp.txRef &&
-    tx.currency === 'UGX' &&
-    typeof tx.amount === 'number' &&
-    topUp.amountUgx !== null &&
-    tx.amount >= topUp.amountUgx;
-
-  if (!verified) {
-    await failTopUp(topUp.id);
-    console.error('Flutterwave verification: wallet top-up did not succeed', { txRef, tx });
-    return { status: 400, body: { success: false, error: 'Payment could not be verified' } };
-  }
-
-  await completeTopUp(topUp.id);
-  return ok;
+  return applyTopUpOutcome(topUp, flutterwaveOutcome(tx, { txRef: topUp.txRef, amountUgx: topUp.amountUgx }), tx);
 }
 
 export async function handlePawapayTopUpWebhook(topUp: WalletTransaction): Promise<WebhookResult> {
-  if (topUp.status !== 'PENDING') return ok;
+  if (topUp.status === 'COMPLETED') return ok;
   const depositId = topUp.paymentReference!;
 
   const verification = await getPawapayDeposit(depositId);
@@ -123,24 +130,7 @@ export async function handlePawapayTopUpWebhook(topUp: WalletTransaction): Promi
   }
 
   const deposit = verification.data;
-  // Not final yet — leave PENDING for pawaPay's next callback.
-  if (deposit.status === 'PROCESSING' || deposit.status === 'IN_RECONCILIATION') return ok;
-
-  const verified =
-    deposit.status === 'COMPLETED' &&
-    deposit.depositId === depositId &&
-    deposit.currency === 'UGX' &&
-    topUp.amountUgx !== null &&
-    Number(deposit.amount) >= topUp.amountUgx;
-
-  if (!verified) {
-    await failTopUp(topUp.id);
-    console.error('pawaPay verification: wallet top-up did not succeed', { depositId, deposit });
-    return { status: 400, body: { success: false, error: 'Payment could not be verified' } };
-  }
-
-  await completeTopUp(topUp.id);
-  return ok;
+  return applyTopUpOutcome(topUp, pawapayOutcome(deposit, { depositId, amountUgx: topUp.amountUgx }), deposit);
 }
 
 export function findPawapayTopUp(depositId: string) {

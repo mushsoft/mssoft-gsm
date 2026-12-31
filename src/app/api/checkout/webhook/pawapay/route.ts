@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { markOrderPaid, markOrderFailed } from "@/lib/orderFulfillment";
+import { pawapayOutcome } from "@/lib/paymentOutcome";
 import { findPawapayTopUp, handlePawapayTopUpWebhook } from "@/lib/wallet";
 
 const VERIFY_TIMEOUT_MS = 15_000;
@@ -48,7 +49,8 @@ export async function POST(req: Request) {
   // Cheap fast-path — the real, race-proof guard is the atomic status
   // transition inside markOrderPaid/markOrderFailed below, which is what
   // actually prevents double-processing when pawaPay redelivers this callback.
-  if (order.paymentStatus !== "PENDING") {
+  // A FAILED order is still checked, in case the payment did go through.
+  if (order.paymentStatus === "SUCCESSFUL" || order.paymentStatus === "REFUNDED") {
     return NextResponse.json({ success: true });
   }
 
@@ -95,27 +97,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: "Verification temporarily unavailable" }, { status: 503 });
   }
 
-  // PROCESSING/IN_RECONCILIATION aren't final — leave the order PENDING and
-  // let pawaPay's next callback (or our own retry) resolve it later.
-  if (deposit.status === "PROCESSING" || deposit.status === "IN_RECONCILIATION") {
-    return NextResponse.json({ success: true });
-  }
+  // From here on the response was well-formed and authoritative.
+  const outcome = pawapayOutcome(deposit, { depositId, amountUgx: order.totalAmount });
 
-  // From here on the response was well-formed and authoritative — pawaPay
-  // told us definitively whether this deposit succeeded.
-  const isVerified =
-    deposit.status === "COMPLETED" &&
-    deposit.depositId === depositId &&
-    deposit.currency === "UGX" &&
-    Number(deposit.amount) >= order.totalAmount;
-
-  if (!isVerified) {
+  if (outcome === "paid") {
+    await markOrderPaid(order.id, { recoverFailed: true });
+  } else if (outcome === "failed") {
     await markOrderFailed(order.id);
-    console.error("pawaPay verification determined the payment did not succeed", { depositId, deposit });
-    return NextResponse.json({ success: false, error: "Payment could not be verified" }, { status: 400 });
+  } else if (outcome === "mismatch") {
+    // Money may have moved, so leave the order alone and get a person to look.
+    console.error("pawaPay payment does not match the order (needs a manual check)", { depositId, deposit });
+    Sentry.captureMessage("pawaPay payment does not match the order", {
+      level: "error",
+      extra: { depositId, txRef: order.txRef, status: deposit.status, currency: deposit.currency, amount: deposit.amount, expected: order.totalAmount },
+    });
   }
-
-  await markOrderPaid(order.id);
+  // "pending" (ACCEPTED, PROCESSING, IN_RECONCILIATION...): wait for pawaPay's
+  // next callback.
 
   return NextResponse.json({ success: true });
 }

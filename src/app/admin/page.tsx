@@ -102,9 +102,9 @@ export default async function AdminDashboardPage() {
                     {p.title}
                   </Link>
                   <span
-                    className={`shrink-0 font-bold ${p.stock === 0 ? 'text-red-500' : 'text-amber-500'}`}
+                    className={`shrink-0 font-bold ${p.stock <= 0 ? 'text-red-500' : 'text-amber-500'}`}
                   >
-                    {p.stock === 0 ? 'Out of stock' : `${p.stock} left`}
+                    {p.stock <= 0 ? 'Out of stock' : `${p.stock} left`}
                   </span>
                 </li>
               ))}

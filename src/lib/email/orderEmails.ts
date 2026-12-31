@@ -79,6 +79,22 @@ export async function sendOrderReceivedEmail(data: OrderEmailData): Promise<void
   await sendOrderEmail(`Order Received (${data.txRef})`, html, data.customerEmail);
 }
 
+/** Tells the shop that a paid order needs more of a product than is in stock. */
+export async function sendOversoldAlert(data: { txRef: string; items: { title: string; short: number }[] }): Promise<void> {
+  const to = process.env.SHOP_NOTIFICATION_EMAIL;
+  if (!to) {
+    console.warn('Oversold alert not sent (SHOP_NOTIFICATION_EMAIL not configured):', data.txRef);
+    return;
+  }
+  const rows = data.items.map((item) => `<li>${item.title}: ${item.short} short</li>`).join('');
+  const bodyHtml = `
+      <p style="font-size:14px;margin:0 0 8px;">This order is paid, but there isn't enough stock for it:</p>
+      <ul style="font-size:14px;">${rows}</ul>
+      <p style="font-size:13px;">Restock, or contact the customer and refund the order in Admin, Orders.</p>
+      <p style="font-size:11px;color:#737373;">Order reference: ${data.txRef}</p>`;
+  await sendOrderEmail(`Not enough stock for paid order (${data.txRef})`, brandedEmail({ heading: 'Paid order is short of stock', bodyHtml }), to);
+}
+
 export async function sendPaymentConfirmedEmail(data: OrderEmailData): Promise<void> {
   const html = emailShell('Payment Confirmed', 'your payment has been confirmed. We’re preparing your order.', data);
   await sendOrderEmail(`Payment Confirmed (${data.txRef})`, html, data.customerEmail);

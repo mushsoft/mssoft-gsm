@@ -3,6 +3,7 @@ import { timingSafeEqual } from "crypto";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { markOrderPaid, markOrderFailed } from "@/lib/orderFulfillment";
+import { flutterwaveOutcome } from "@/lib/paymentOutcome";
 import { handleFlutterwaveTopUpWebhook, TOPUP_TX_REF_PREFIX } from "@/lib/wallet";
 
 const VERIFY_TIMEOUT_MS = 15_000;
@@ -59,8 +60,10 @@ export async function POST(req: Request) {
   // Cheap fast-path — the real, race-proof guard is the atomic status
   // transition inside markOrderPaid/markOrderFailed below, which is what
   // actually prevents double-processing when Flutterwave redelivers this
-  // webhook (it retries on slow/non-2xx responses).
-  if (order.paymentStatus !== "PENDING") {
+  // webhook (it retries on slow/non-2xx responses). A FAILED order is still
+  // checked: the customer can try again on the same payment page, and that
+  // later attempt may be paid.
+  if (order.paymentStatus === "SUCCESSFUL" || order.paymentStatus === "REFUNDED") {
     return NextResponse.json({ success: true });
   }
 
@@ -68,9 +71,9 @@ export async function POST(req: Request) {
   // transaction against Flutterwave's own API using the secret key. A
   // network error or non-2xx from Flutterwave's *own* verify endpoint here
   // is inconclusive, not proof the payment failed — it must NOT mark the
-  // order FAILED (that would be permanent and swallow Flutterwave's later
-  // retry, since a non-PENDING order short-circuits above). Returning a
-  // 5xx below leaves the order PENDING and asks Flutterwave to retry.
+  // order FAILED (the customer would be told their payment didn't go
+  // through). Returning a 5xx below leaves the order as it is and asks
+  // Flutterwave to retry.
   let verifyResponse: Response;
   try {
     const controller = new AbortController();
@@ -110,22 +113,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: "Verification temporarily unavailable" }, { status: 503 });
   }
 
-  // From here on the response was well-formed and authoritative — Flutterwave
-  // told us definitively whether this transaction succeeded.
-  const isVerified =
-    tx.status === "successful" &&
-    tx.tx_ref === order.txRef &&
-    tx.currency === "UGX" &&
-    typeof tx.amount === "number" &&
-    tx.amount >= order.totalAmount;
+  // From here on the response was well-formed and authoritative.
+  const outcome = flutterwaveOutcome(tx, { txRef: order.txRef, amountUgx: order.totalAmount });
 
-  if (!isVerified) {
+  if (outcome === "paid") {
+    await markOrderPaid(order.id, { recoverFailed: true });
+  } else if (outcome === "failed") {
     await markOrderFailed(order.id);
-    console.error("Flutterwave verification determined the payment did not succeed", { txRef, tx });
-    return NextResponse.json({ success: false, error: "Payment could not be verified" }, { status: 400 });
+  } else if (outcome === "mismatch") {
+    // Money may have moved, so leave the order alone and get a person to look.
+    console.error("Flutterwave payment does not match the order (needs a manual check)", { txRef, tx });
+    Sentry.captureMessage("Flutterwave payment does not match the order", {
+      level: "error",
+      extra: { txRef, transactionId, status: tx.status, currency: tx.currency, amount: tx.amount, expected: order.totalAmount },
+    });
   }
-
-  await markOrderPaid(order.id);
+  // "pending": nothing to do until Flutterwave calls again with a final answer.
 
   return NextResponse.json({ success: true });
 }

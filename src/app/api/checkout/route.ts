@@ -63,7 +63,7 @@ function parseCheckoutBody(body: unknown): CheckoutRequestBody {
     throw new CheckoutValidationError("items must be a non-empty array");
   }
 
-  const items: CheckoutItem[] = b.items.map((raw, index) => {
+  const lines: CheckoutItem[] = b.items.map((raw, index) => {
     if (typeof raw !== "object" || raw === null) {
       throw new CheckoutValidationError(`items[${index}] is invalid`);
     }
@@ -78,6 +78,14 @@ function parseCheckoutBody(body: unknown): CheckoutRequestBody {
 
     return { id, quantity };
   });
+
+  // One line per product, so the stock check below sees the full quantity
+  // even if a request lists the same product more than once.
+  const quantityById = new Map<string, number>();
+  for (const line of lines) {
+    quantityById.set(line.id, (quantityById.get(line.id) ?? 0) + line.quantity);
+  }
+  const items: CheckoutItem[] = [...quantityById].map(([id, quantity]) => ({ id, quantity }));
 
   const couponCode = typeof b.couponCode === "string" && b.couponCode.trim() ? b.couponCode.trim().toUpperCase() : null;
 
