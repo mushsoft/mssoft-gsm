@@ -1,24 +1,26 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { ADMIN_SESSION_HOURS } from '@/lib/adminSessionLimit';
 import { Loader2, Lock } from 'lucide-react';
+
+// The address doesn't change while this page is open, so there is nothing to
+// subscribe to.
+const subscribeToNothing = () => () => {};
+const readExpired = () => new URLSearchParams(window.location.search).get('expired') === '1';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [expired, setExpired] = useState(false);
 
   // Sent here by the time limit: end the old session so the next sign in
   // starts a fresh one, and say why they were signed out.
+  const expired = useSyncExternalStore(subscribeToNothing, readExpired, () => false);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('expired') === '1') {
-      setExpired(true);
-      fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
-    }
-  }, []);
+    if (expired) fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+  }, [expired]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

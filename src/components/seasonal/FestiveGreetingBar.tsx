@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { Gift, X } from 'lucide-react';
 import { isFestiveOn, FESTIVE_GREETING } from '@/lib/season';
@@ -9,23 +9,28 @@ import { isFestiveOn, FESTIVE_GREETING } from '@/lib/season';
 // and once a visitor closes it (remembered on their device for the season).
 const DISMISS_KEY = 'festive-bar-2026-dismissed';
 
+const subscribeToNothing = () => () => {};
+
+function wasDismissedBefore(): boolean {
+  try {
+    return localStorage.getItem(DISMISS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function FestiveGreetingBar() {
   const pathname = usePathname();
-  const [show, setShow] = useState(false);
+  const [closed, setClosed] = useState(false);
+  // Counts as dismissed on the server, so it never flashes up for someone who
+  // already closed it.
+  const dismissedBefore = useSyncExternalStore(subscribeToNothing, wasDismissedBefore, () => true);
 
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(DISMISS_KEY) !== '1') setShow(true);
-    } catch {
-      setShow(true);
-    }
-  }, []);
-
-  if (!isFestiveOn() || !show) return null;
+  if (!isFestiveOn() || closed || dismissedBefore) return null;
   if (pathname?.startsWith('/admin') || pathname?.startsWith('/studio')) return null;
 
   function dismiss() {
-    setShow(false);
+    setClosed(true);
     try {
       localStorage.setItem(DISMISS_KEY, '1');
     } catch {
