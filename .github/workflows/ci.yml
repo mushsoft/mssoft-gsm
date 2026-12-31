@@ -54,5 +54,12 @@ jobs:
       - name: Apply database migrations
         run: npx prisma migrate deploy
 
+      - name: Test
+        run: npm test
+        env:
+          # Also runs the tests that need a full Postgres server, which the
+          # local `prisma dev` database can't handle.
+          TEST_DB_CONCURRENT: "1"
+
       - name: Build
         run: npm run build

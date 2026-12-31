@@ -3,6 +3,7 @@
 // until approved, and the same screenshot can't be used twice.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { prisma } from './prisma';
+import { getShopProfile } from './shopProfile';
 import { completeTopUp } from './wallet';
 
 const TEST_MARKER = 'PROOF_TEST';
@@ -25,8 +26,9 @@ function send(fields: Record<string, string>, file?: Uint8Array<ArrayBuffer>, ty
 }
 
 beforeAll(async () => {
-  const profile = await prisma.shopProfile.findFirst();
-  if (profile && !profile.binancePayId) {
+  // Creates the profile if this is a brand-new database, as in CI.
+  const profile = await getShopProfile();
+  if (!profile.binancePayId) {
     await prisma.shopProfile.update({ where: { id: profile.id }, data: { binancePayId: '1054278311' } });
   }
 });
