@@ -245,7 +245,7 @@ export default async function GuideListing({
           <div className="min-w-0 flex-1">
             <div className="text-sm font-black text-neutral-900 dark:text-white">Phone Driver Pack (free)</div>
             <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
-              One Windows installer for ADB, Fastboot and the MediaTek/Qualcomm flashing drivers. Works on Windows 7 to 11.
+              One Windows installer for ADB, Fastboot, and the Samsung, Qualcomm, Oppo and SPD drivers. For Windows 10 and 11.
             </p>
           </div>
           <span className="shrink-0 text-xs font-bold text-amber-500 group-hover:underline">Download →</span>

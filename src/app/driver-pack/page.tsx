@@ -15,13 +15,13 @@ import type { Metadata } from 'next';
 import { shareCardUrl, shareMetadata } from '@/lib/shareMetadata';
 
 const DOWNLOAD_URL = '/downloads/MS-Soft-GSM-Driver-Pack.exe';
-const VERSION = '1.0.0';
-const SIZE = '23 MB';
+const VERSION = '1.1.0';
+const SIZE = '98 MB';
 
 export const metadata: Metadata = shareMetadata({
   title: 'Phone Driver Pack',
   description:
-    'Free MS Soft GSM Phone Driver Pack for Windows: one installer that sets up ADB, Fastboot, the universal USB driver, and the signed WinUSB/libusb flashing driver for MediaTek and Qualcomm. Works on Windows 7, 8, 10 and 11.',
+    'Free MS Soft GSM Phone Driver Pack for Windows: one installer with ADB, Fastboot, the universal USB driver, the WinUSB/libusb flashing driver, and the Samsung, Qualcomm, Oppo and Unisoc (SPD) USB drivers.',
   path: '/driver-pack',
   image: shareCardUrl({
     title: 'Phone Driver Pack',
@@ -38,25 +38,46 @@ const INCLUDES = [
   {
     icon: Usb,
     title: 'Universal USB driver',
-    detail: 'The signed interface driver that connects almost every Android brand for ADB and Fastboot.',
+    detail: 'The Google interface driver that connects many Android phones for ADB and Fastboot.',
   },
   {
     icon: Cpu,
     title: 'USB flashing driver (WinUSB / libusb)',
-    detail: 'The signed driver modern MediaTek and Qualcomm flashing software uses. Installs with no security warning.',
+    detail: 'For MediaTek and Qualcomm flashing tools that use WinUSB or libusb.',
+  },
+  {
+    icon: Smartphone,
+    title: 'Samsung USB driver',
+    detail: 'Version 1.9.5.0, for connecting Samsung Galaxy phones to your PC.',
+  },
+  {
+    icon: Cpu,
+    title: 'Qualcomm USB driver',
+    detail: 'For Qualcomm phones in EDL (9008) mode. Its own setup window opens for you to click through.',
+  },
+  {
+    icon: Cpu,
+    title: 'Oppo, Realme & OnePlus flashing driver',
+    detail: 'For Qualcomm and MediaTek models. Not in Recommended: choose Everything, or tick it under Choose drivers.',
+  },
+  {
+    icon: Usb,
+    title: 'Unisoc / Spreadtrum (SPD) driver',
+    detail: 'For phones with Unisoc or Spreadtrum chips. An older driver that some newer PCs may refuse.',
   },
   {
     icon: ShieldCheck,
-    title: 'Brand driver slots',
-    detail: 'Samsung, Xiaomi, Oppo, Vivo, Huawei and more. Tick "Everything" to install what you have staged.',
+    title: 'Apple Mobile Device driver',
+    detail: 'Optional. Choose Everything, or tick it, to download iTunes from Apple. Needs internet.',
   },
 ];
 
 const STEPS = [
-  'Download the installer below and run it as administrator (right-click and Run as administrator).',
-  'Pick Recommended, or Custom to choose exactly which drivers you want.',
-  'Each driver loads and finishes with a clear SUCCESS tick, then you get a summary.',
-  'Connect the phone in the right mode (ADB, Fastboot, Download, BROM or EDL) and your tools will detect it.',
+  'Download the installer and run it as administrator (right-click, then Run as administrator).',
+  'Pick Recommended, or Choose drivers to tick exactly the ones you want.',
+  'If the Qualcomm setup window opens, click through it to finish. The pack then carries on.',
+  'Check the summary. SUCCESS means installed, FAILED means it did not install, and SKIPPED means the pack has no driver for that entry (for example MediaTek VCOM, Huawei or Vivo).',
+  'Connect the phone in the mode your tool asks for (ADB, Fastboot, Download, BROM or EDL).',
 ];
 
 const sectionClass = 'space-y-3';
@@ -92,7 +113,7 @@ export default function DriverPackPage() {
           <div className="space-y-1">
             <p className="text-sm font-bold text-neutral-900 dark:text-white">Free download for Windows</p>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Version {VERSION} · {SIZE} · Windows 7, 8, 10 &amp; 11 (64-bit)
+              Version {VERSION} · {SIZE} · Windows 10 &amp; 11 (64-bit)
             </p>
           </div>
           <a
@@ -106,7 +127,7 @@ export default function DriverPackPage() {
         </div>
         <p className="flex items-start gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <MonitorCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-          Runs each driver one at a time and shows a SUCCESS tick as every driver finishes.
+          Installs the drivers one at a time and shows SUCCESS, FAILED or SKIPPED for each. On Windows 7 SP1 or 8 the installer opens, but some of the newer drivers may not install.
         </p>
       </div>
 
@@ -156,11 +177,11 @@ export default function DriverPackPage() {
             First-run note
           </h2>
           <p className={bodyClass}>
-            Because the installer is new, Windows SmartScreen may show a blue
+            Because the installer itself is not code-signed, Windows SmartScreen may show a blue
             &quot;Windows protected your PC&quot; box the first time. Click{' '}
             <strong className="text-neutral-800 dark:text-neutral-200">More info</strong>, then{' '}
             <strong className="text-neutral-800 dark:text-neutral-200">Run anyway</strong>. The bundled
-            drivers are digitally signed and install without extra prompts. The pack never disables Windows
+            drivers are digitally signed by their makers, and Windows may still ask you to confirm some of them. The pack never disables Windows
             driver signature enforcement and never bypasses security or activation locks.
           </p>
         </div>
