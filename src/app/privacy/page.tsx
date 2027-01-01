@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
         </div>
         <div>
           <h1 className="text-lg font-black text-neutral-900 dark:text-white">Privacy Policy</h1>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">Last updated August 2026</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">Last updated January 2027</p>
         </div>
       </div>
 
@@ -50,9 +50,11 @@ export default function PrivacyPolicyPage() {
           <p className={bodyClass}>
             When you place an order, create an account, or message us, we collect the information you provide
             directly: your name, phone number, email address, and delivery details. If you create a customer
-            account, we also store your order history, wishlist, and any reviews you post. We do not collect or
-            store your card or mobile money details payments are processed directly by our payment partner,
-            described below.
+            account, we also store your order history, wishlist, and any reviews you post. We do not collect
+            or store your card details or mobile money PIN. Card and mobile money payments made through our
+            payment partners, described below, are processed by them. If you pay us directly by Airtel Money, a
+            merchant code or Binance, we keep the transaction ID and any payment screenshot you send so we can
+            verify the payment.
           </p>
         </div>
 
@@ -72,6 +74,7 @@ export default function PrivacyPolicyPage() {
             running the site:
           </p>
           <ul className="ml-4 list-disc space-y-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <li><strong>pawaPay</strong>: processes mobile money payments.</li>
             <li><strong>Flutterwave</strong>: processes mobile money and card payments; we never see or store your full card details.</li>
             <li><strong>Supabase</strong>: hosts customer accounts and authentication, and stores uploaded images.</li>
             <li><strong>Resend</strong>: delivers order and payment confirmation emails.</li>

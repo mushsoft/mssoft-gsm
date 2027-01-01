@@ -32,7 +32,7 @@ export default function TermsOfServicePage() {
         </div>
         <div>
           <h1 className="text-lg font-black text-neutral-900 dark:text-white">Terms of Service</h1>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">Last updated August 2026</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">Last updated January 2027</p>
         </div>
       </div>
 
@@ -47,18 +47,21 @@ export default function TermsOfServicePage() {
         <div className={sectionClass}>
           <h2 className={headingClass}>Products & pricing</h2>
           <p className={bodyClass}>
-            All prices are listed in Ugandan Shillings (UGX) and may change without notice. Stock levels shown on
-            the site are updated regularly but are not a guarantee of availability if an item you ordered is
-            no longer in stock, we&apos;ll contact you before fulfilling the rest of your order.
+            Product prices are listed in Ugandan Shillings (UGX). Unlock and flash tool credits are priced in US
+            Dollars (USD), with an approximate UGX amount shown beside them. Prices may change without notice.
+            Stock levels shown on the site are updated regularly but are not a guarantee of availability. If an
+            item you ordered is no longer in stock, we&apos;ll contact you before fulfilling the rest of your order.
           </p>
         </div>
 
         <div className={sectionClass}>
           <h2 className={headingClass}>Orders & payment</h2>
           <p className={bodyClass}>
-            Orders are paid for via Mobile Money or card through our payment partner, Flutterwave. An order is
-            only confirmed once payment has been verified you&apos;ll receive an email and can check status on
-            the order confirmation page. We also accept cash/in-person payment for orders arranged directly with
+            Depending on the options shown at checkout, you can pay by Mobile Money or card through our payment
+            partners, pawaPay and Flutterwave, or send Airtel Money directly to us and enter your transaction ID.
+            Wallet top-ups for tool credits can also be made directly to our merchant codes or by Binance (USDT).
+            An order or top-up is only confirmed once payment has been verified. When an order is confirmed,
+            you&apos;ll receive an email and can check its status on the order confirmation page. We also accept cash/in-person payment for orders arranged directly with
             our team.
           </p>
         </div>

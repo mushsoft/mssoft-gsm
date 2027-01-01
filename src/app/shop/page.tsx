@@ -7,21 +7,25 @@ import { rankByRelevance, tokenizeQuery, tokenWhereConditions } from '@/lib/sear
 import CatalogProductCard from '@/components/cards/CatalogProductCard';
 
 interface ShopSearchPageProps {
-  searchParams: Promise<{ search?: string }>;
+  searchParams: Promise<{ search?: string; page?: string }>;
 }
+
+const PAGE_SIZE = 24;
+const pageLinkClass =
+  'rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 py-2 text-neutral-700 dark:text-neutral-300 transition-colors hover:border-amber-500/50 hover:text-amber-500';
 
 // Names the search in the browser tab. Results pages are noindex — endless
 // ?search= variations would only dilute the real category/product pages.
 export async function generateMetadata({ searchParams }: ShopSearchPageProps) {
   const query = (await searchParams).search?.trim();
   return {
-    title: query ? `Search: ${query}` : 'Search',
+    title: query ? `Search: ${query}` : 'All Products',
     robots: { index: false, follow: true },
   };
 }
 
 export default async function ShopSearchPage({ searchParams }: ShopSearchPageProps) {
-  const { search } = await searchParams;
+  const { search, page } = await searchParams;
   const query = search?.trim() ?? '';
 
   const tokens = tokenizeQuery(query);
@@ -40,6 +44,20 @@ export default async function ShopSearchPage({ searchParams }: ShopSearchPagePro
       ).slice(0, 60)
     : [];
 
+  // Without a search this is the "All Products" page: everything, newest
+  // first, one page at a time.
+  const totalCount = query ? 0 : await prisma.product.count();
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const currentPage = Math.min(pageCount, Math.max(1, Number.parseInt(page ?? '', 10) || 1));
+  const allProducts = query
+    ? []
+    : await prisma.product.findMany({
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (currentPage - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+      });
+  const shownProducts = query ? products : allProducts;
+
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
       <div>
@@ -55,16 +73,16 @@ export default async function ShopSearchPage({ searchParams }: ShopSearchPagePro
       <div className="relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-linear-to-br from-white via-white to-neutral-50 dark:from-neutral-900 dark:via-neutral-900 dark:to-neutral-950 p-6 sm:p-8">
         <div className="flex items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 shadow-lg shadow-amber-500/10">
-            <Search className="h-7 w-7 text-amber-500" />
+            {query ? <Search className="h-7 w-7 text-amber-500" /> : <ShoppingBag className="h-7 w-7 text-amber-500" />}
           </div>
           <div>
             <h1 className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
-              {query ? `Results for "${query}"` : 'Search'}
+              {query ? `Results for "${query}"` : 'All Products'}
             </h1>
             <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 sm:text-sm">
               {query
                 ? `${products.length} item${products.length === 1 ? '' : 's'} found`
-                : 'Use the search bar above to find phones, screens, tools, and accessories.'}
+                : `${totalCount.toLocaleString('en-US')} item${totalCount === 1 ? '' : 's'}, newest first. Use the search bar above to find something specific.`}
             </p>
           </div>
         </div>
@@ -84,12 +102,30 @@ export default async function ShopSearchPage({ searchParams }: ShopSearchPagePro
         </div>
       )}
 
-      {products.length > 0 && (
+      {shownProducts.length > 0 && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
+          {shownProducts.map((product) => (
             <CatalogProductCard key={product.id} product={product} fallbackIcon={ShoppingBag} />
           ))}
         </div>
+      )}
+
+      {!query && pageCount > 1 && (
+        <nav aria-label="Product pages" className="flex items-center justify-center gap-4 text-xs font-bold">
+          {currentPage > 1 && (
+            <Link href={`/shop?page=${currentPage - 1}`} className={pageLinkClass}>
+              Previous
+            </Link>
+          )}
+          <span className="text-neutral-500 dark:text-neutral-400">
+            Page {currentPage} of {pageCount}
+          </span>
+          {currentPage < pageCount && (
+            <Link href={`/shop?page=${currentPage + 1}`} className={pageLinkClass}>
+              Next
+            </Link>
+          )}
+        </nav>
       )}
     </main>
   );
